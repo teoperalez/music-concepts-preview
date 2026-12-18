@@ -98,6 +98,7 @@ body { background: var(--bg); color: var(--cream); overflow-x: hidden; padding-b
 .mobile-drawer a.active { color: var(--brass); }
 
 /* Persistent Bottom Media Player Bar (All Pages) */
+.site-chrome, .player-dock, .sync-sheet, .cart-drawer, .checkout-box { color: var(--cream); }
 .player-dock {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 85; height: var(--dock-h);
   background: rgba(12, 9, 7, 0.94); backdrop-filter: blur(22px);
