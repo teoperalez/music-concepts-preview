@@ -57,9 +57,16 @@
   .elsewhere { border-top: 2px solid #141210; padding-top: 28px; display: flex; justify-content: space-between; align-items: center; gap: 18px; flex-wrap: wrap; }
   .elsewhere h2 { font-family: 'Fraunces', Georgia, serif; font-size: 32px; color: #141210; }
 
+  .l-inline { display: none; }
+
   @media (max-width: 960px) {
     .atelier { grid-template-columns: 1fr; }
-    .plate { position: static; order: -1; }
+    .plate { display: none; }
+    .l-inline {
+      display: block; padding: 14px 12px 20px; background: #fcf9f2;
+      border-bottom: 1.5px solid #c43020;
+    }
+    .l-inline img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border: 1px solid #141210; margin-bottom: 12px; display: block; }
   }
   @media (max-width: 640px) {
     .l-row { grid-template-columns: 1fr auto; }
@@ -100,6 +107,21 @@
     let idx = 4; // Highlight Woodcut Print Triptych by default!
     let selVar = P[idx].variants[0] || '', selSize = P[idx].sizes[2] || P[idx].sizes[0] || '';
 
+    function plateMarkup(it, i) {
+      return `
+        <img src="${it.image}" alt="${esc(it.title)}" />
+        <small style="font-family:var(--mono);font-size:10px;color:#c43020;letter-spacing:0.12em;">EDITION 0${i + 1} · ${esc(it.badge)}</small>
+        <h2 style="font-family:'Fraunces',Georgia,serif;font-size:26px;line-height:1.08;margin:4px 0 10px;color:#141210;">${esc(it.title)} — $${it.price}</h2>
+        ${it.variants.length > 1 ? `<div class="at-opts">${it.variants.map(v => `<button class="ao ${v === selVar ? 'active' : ''}" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div>` : ''}
+        ${it.sizes.length ? `<div class="at-opts">${it.sizes.map(s => `<button class="ao ${s === selSize ? 'active' : ''}" data-s="${s}">${s}</button>`).join('')}</div>` : ''}
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+          <button class="at-btn red" data-padd="${i}" style="flex:1;justify-content:center;">${I.bag} Add to Bag</button>
+          <button class="at-btn" data-pplay="${i}">${I.play} Audio</button>
+        </div>
+        <p style="font-family:var(--mono);font-size:9.5px;color:#5b5349;margin-top:12px;">${esc(it.fulfillment)}</p>
+      `;
+    }
+
     function render() {
       document.getElementById('ledger').innerHTML = P.map((it, i) => `
         <div class="l-row ${i === idx ? 'active' : ''}" data-i="${i}">
@@ -108,6 +130,7 @@
           <strong>$${it.price}</strong>
           <button class="at-btn" data-quick="${i}">+ Bag</button>
         </div>
+        ${i === idx ? `<div class="l-inline">${plateMarkup(it, i)}</div>` : ''}
       `).join('');
       document.querySelectorAll('.l-row').forEach(r => {
         r.onmouseenter = () => { if (innerWidth > 960) { idx = Number(r.dataset.i); selVar = P[idx].variants[0] || ''; selSize = P[idx].sizes[2] || P[idx].sizes[0] || ''; render(); } };
@@ -121,22 +144,11 @@
       });
 
       const it = P[idx];
-      document.getElementById('plate').innerHTML = `
-        <img src="${it.image}" alt="${esc(it.title)}" />
-        <small style="font-family:var(--mono);font-size:10px;color:#c43020;letter-spacing:0.12em;">EDITION 0${idx + 1} · ${esc(it.badge)}</small>
-        <h2>${esc(it.title)} — $${it.price}</h2>
-        ${it.variants.length > 1 ? `<div class="at-opts">${it.variants.map(v => `<button class="ao ${v === selVar ? 'active' : ''}" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div>` : ''}
-        ${it.sizes.length ? `<div class="at-opts">${it.sizes.map(s => `<button class="ao ${s === selSize ? 'active' : ''}" data-s="${s}">${s}</button>`).join('')}</div>` : ''}
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
-          <button class="at-btn red" id="p-add" style="flex:1;justify-content:center;">${I.bag} Add to Bag</button>
-          <button class="at-btn" id="p-play">${I.play} Audio</button>
-        </div>
-        <p style="font-family:var(--mono);font-size:9.5px;color:#5b5349;margin-top:12px;">${esc(it.fulfillment)}</p>
-      `;
+      document.getElementById('plate').innerHTML = plateMarkup(it, idx);
       document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { selVar = b.dataset.v; render(); });
       document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { selSize = b.dataset.s; render(); });
-      document.getElementById('p-add').onclick = () => window.TP_CART.add({ ...it, variant: selVar, size: selSize });
-      document.getElementById('p-play').onclick = () => window.TP_PLAYER.playTrack(it.albumId, it.trackNum, false);
+      document.querySelectorAll('[data-padd]').forEach(b => b.onclick = () => window.TP_CART.add({ ...P[Number(b.dataset.padd)], variant: selVar, size: selSize }));
+      document.querySelectorAll('[data-pplay]').forEach(b => b.onclick = () => { const x = P[Number(b.dataset.pplay)]; window.TP_PLAYER.playTrack(x.albumId, x.trackNum, false); });
     }
 
     document.getElementById('ext-links').innerHTML = `

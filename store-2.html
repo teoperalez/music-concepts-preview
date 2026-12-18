@@ -52,9 +52,30 @@
   .elsewhere h2 { font-family: var(--serif); font-size: 34px; font-weight: 400; }
   .elsewhere h2 em { font-style: italic; color: var(--brass); }
 
+  .sc-close-m { display: none; }
+  .sc-backdrop { display: none; }
+
   @media (max-width: 960px) {
     .counter { grid-template-columns: 1fr; }
-    .showcase { position: static; order: -1; }
+    .sc-backdrop {
+      display: block; position: fixed; inset: 0; z-index: 86;
+      background: rgba(4,3,2,0.75); backdrop-filter: blur(6px);
+      opacity: 0; pointer-events: none; transition: opacity 0.28s;
+    }
+    .sc-backdrop.open { opacity: 1; pointer-events: auto; }
+    .showcase {
+      position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 88;
+      max-height: 86svh; overflow-y: auto; border-radius: 20px 20px 0 0;
+      border-bottom: none; box-shadow: 0 -20px 60px rgba(0,0,0,0.9);
+      transform: translateY(104%); transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .showcase.open { transform: translateY(0); }
+    .sc-close-m {
+      display: grid; place-items: center; position: absolute; top: 12px; right: 12px; z-index: 4;
+      width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--brass-dim);
+      background: rgba(7,5,4,0.82); color: var(--cream); font-size: 20px; cursor: pointer;
+    }
+    .sc-body { padding: 20px 18px 28px; }
   }
 </style>
 </head>
@@ -74,6 +95,7 @@
 
     <section class="counter">
       <div class="rack" id="rack"></div>
+      <div class="sc-backdrop" id="sc-backdrop"></div>
       <article class="showcase" id="showcase"></article>
     </section>
 
@@ -90,6 +112,14 @@
     const P = window.TP_PRODUCTS, I = window.TP_ICONS, L = window.TEO_CATALOG.links;
     let idx = 1; // Showcase Por Deseo Tee by default!
     let selVar = P[idx].variants[0] || '', selSize = P[idx].sizes[2] || P[idx].sizes[0] || '';
+    let sheetOpen = false;
+
+    function setSheet(open) {
+      sheetOpen = open;
+      document.getElementById('showcase').classList.toggle('open', open);
+      document.getElementById('sc-backdrop').classList.toggle('open', open);
+    }
+    document.getElementById('sc-backdrop').onclick = () => setSheet(false);
 
     function render() {
       document.getElementById('rack').innerHTML = P.map((it, i) => `
@@ -104,10 +134,12 @@
         selVar = P[idx].variants[0] || '';
         selSize = P[idx].sizes[2] || P[idx].sizes[0] || '';
         render();
+        if (innerWidth <= 960) setSheet(true);
       });
 
       const it = P[idx];
       document.getElementById('showcase').innerHTML = `
+        <button class="sc-close-m" id="sc-close-m" aria-label="Close">&times;</button>
         <img src="${it.image}" alt="${esc(it.title)}" />
         <div class="sc-body">
           <small style="font-family:var(--mono);font-size:10px;color:var(--brass);letter-spacing:0.16em;">${esc(it.badge)}</small>
@@ -121,10 +153,11 @@
           <p style="font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:16px;">${esc(it.fulfillment)}</p>
         </div>
       `;
+      document.getElementById('sc-close-m').onclick = () => setSheet(false);
       document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { selVar = b.dataset.v; render(); });
       document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { selSize = b.dataset.s; render(); });
-      document.getElementById('sc-add').onclick = () => window.TP_CART.add({ ...it, variant: selVar, size: selSize });
-      document.getElementById('sc-play').onclick = () => window.TP_PLAYER.playTrack(it.albumId, it.trackNum, true);
+      document.getElementById('sc-add').onclick = () => { setSheet(false); window.TP_CART.add({ ...it, variant: selVar, size: selSize }); };
+      document.getElementById('sc-play').onclick = () => { setSheet(false); window.TP_PLAYER.playTrack(it.albumId, it.trackNum, true); };
     }
 
     document.getElementById('ext-links').innerHTML = `
