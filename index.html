@@ -3,59 +3,351 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Teo Peralez — 5 Interactive Web Concepts</title>
+<title>Teo Peralez — Backstage Listening Room</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="shell.css" />
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: #070605; color: #f4ecde; font-family: system-ui, -apple-system, sans-serif; padding: 40px 20px 72px; }
-  .wrap { max-width: 1240px; margin: 0 auto; }
-  header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid rgba(244,236,222,0.16); padding-bottom: 18px; margin-bottom: 34px; flex-wrap: wrap; gap: 12px; }
-  h1 { font-family: 'Instrument Serif', Georgia, serif; font-size: clamp(42px, 6vw, 72px); font-weight: 400; line-height: 0.94; }
-  h1 em { color: #dca354; font-style: italic; }
-  header small { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #dca354; letter-spacing: 0.16em; text-transform: uppercase; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 22px; }
-  a.card {
-    display: flex; flex-direction: column; text-decoration: none; color: inherit;
-    border: 1px solid rgba(244,236,222,0.15); background: #110e0c; overflow: hidden; transition: all 0.3s;
+  /* Full-Viewport Cycling Backstage Hero */
+  .stage-hero {
+    position: relative; min-height: calc(100svh - var(--top-h) - var(--dock-h));
+    display: flex; flex-direction: column; justify-content: flex-end;
+    overflow: hidden; border-bottom: 1px solid var(--hair);
   }
-  a.card:hover { border-color: #dca354; transform: translateY(-6px); }
-  .card img { width: 100%; aspect-ratio: 16/10; object-fit: cover; display: block; }
-  .body { padding: 18px 20px 22px; }
-  .body small { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #dca354; letter-spacing: 0.14em; text-transform: uppercase; }
-  .body h2 { font-family: 'Instrument Serif', Georgia, serif; font-size: 32px; font-weight: 400; margin: 4px 0 6px; }
-  .body p { font-size: 13px; color: #a79c8c; line-height: 1.5; }
+  .hero-layer {
+    position: absolute; inset: -2%; background-size: cover; background-position: 60% 24%;
+    opacity: 0; transform: scale(1.05);
+    transition: opacity 1.15s cubic-bezier(0.22, 1, 0.36, 1), transform 8s ease-out;
+  }
+  .hero-layer.active { opacity: 1; transform: scale(1.01); }
+  .hero-veil {
+    position: absolute; inset: 0; z-index: 2;
+    background:
+      linear-gradient(90deg, rgba(7,5,4,0.9) 0%, rgba(7,5,4,0.34) 44%, rgba(7,5,4,0.12) 100%),
+      linear-gradient(0deg, #070504 0%, rgba(7,5,4,0.14) 36%, rgba(7,5,4,0.42) 100%);
+  }
+  #smoke-canvas { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0.78; }
+
+  /* Floating Top-Right Scene Variant Switcher (Test Hero A vs Hero B Live!) */
+  .variant-bar {
+    position: absolute; top: 20px; right: 28px; z-index: 6;
+    display: inline-flex; align-items: center; gap: 6px; padding: 5px;
+    border-radius: 999px; background: rgba(7,5,4,0.68); backdrop-filter: blur(12px);
+    border: 1px solid var(--hair);
+  }
+  .variant-bar span { font-family: var(--mono); font-size: 9.5px; color: var(--muted); padding: 0 8px; letter-spacing: 0.12em; text-transform: uppercase; }
+  .v-btn {
+    border: none; background: none; color: var(--cream); padding: 5px 11px; border-radius: 999px;
+    font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer;
+  }
+  .v-btn.active { background: var(--brass); color: #120b06; font-weight: 600; }
+
+  .hero-content {
+    position: relative; z-index: 5; max-width: 1380px; width: 100%; margin: 0 auto;
+    padding: 80px 36px 26px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 30px;
+  }
+  .hero-kicker {
+    font-family: var(--mono); font-size: 11px; color: var(--brass); letter-spacing: 0.24em; text-transform: uppercase;
+    margin-bottom: 12px; display: inline-flex; align-items: center; gap: 12px;
+  }
+  .hero-kicker::before { content: ''; width: 32px; height: 1px; background: var(--brass); }
+  .hero-title {
+    font-family: var(--serif); font-size: clamp(64px, 9.4vw, 144px); font-weight: 400;
+    line-height: 0.85; letter-spacing: -0.02em; margin-bottom: 18px;
+  }
+  .hero-title em { font-style: italic; color: var(--brass); display: block; padding-left: 0.34em; }
+
+  .hero-links { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
+  .hero-album-chip {
+    display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px 8px 8px; border-radius: 999px;
+    background: rgba(17,13,10,0.78); backdrop-filter: blur(12px); border: 1px solid rgba(220,163,84,0.34);
+    color: var(--cream); text-decoration: none; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.08em;
+    transition: all 0.25s;
+  }
+  .hero-album-chip:hover { border-color: var(--brass); background: var(--brass-soft); transform: translateY(-2px); }
+  .hero-album-chip img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; }
+
+  .hero-play-cluster { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
+  .play-pill {
+    display: inline-flex; align-items: center; gap: 12px; padding: 9px 20px 9px 9px; border-radius: 999px;
+    background: rgba(7,5,4,0.72); backdrop-filter: blur(14px); border: 1px solid var(--brass-dim);
+    color: var(--cream); cursor: pointer; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase;
+    transition: all 0.28s;
+  }
+  .play-pill:hover { border-color: var(--brass); transform: translateY(-2px); }
+  .play-orb { width: 44px; height: 44px; border-radius: 50%; background: var(--brass); color: #120b06; display: grid; place-items: center; box-shadow: 0 0 22px rgba(220,163,84,0.4); }
+
+  /* 4-Scene Cycling Scrubber Bar at Bottom of Hero */
+  .scene-tabs {
+    position: relative; z-index: 6; max-width: 1380px; width: 100%; margin: 0 auto;
+    padding: 0 36px 26px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+  }
+  .sc-tab {
+    position: relative; background: rgba(7,5,4,0.58); backdrop-filter: blur(10px);
+    border: 1px solid var(--hair); border-radius: 10px; padding: 12px 14px;
+    text-align: left; color: var(--muted); cursor: pointer; overflow: hidden; transition: all 0.25s;
+  }
+  .sc-tab:hover { color: var(--cream); border-color: rgba(220,163,84,0.35); }
+  .sc-tab.active { color: var(--cream); border-color: var(--brass); background: rgba(17,13,10,0.82); }
+  .sc-tab small { font-family: var(--mono); font-size: 9.5px; color: var(--brass); letter-spacing: 0.16em; display: block; }
+  .sc-tab strong { font-family: var(--serif); font-size: 22px; font-weight: 400; display: block; line-height: 1.1; }
+  .sc-bar { position: absolute; left: 0; bottom: 0; height: 2px; width: 0%; background: var(--brass); }
+  .sc-tab.active .sc-bar { width: 100%; transition: width 7.5s linear; }
+
+  /* Visual Room Portals Below Hero (Zero Slop Text!) */
+  .portals { max-width: 1380px; margin: 0 auto; padding: 54px 36px 40px; }
+  .portal-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .portal {
+    position: relative; aspect-ratio: 4/5; border-radius: 14px; overflow: hidden; border: 1px solid var(--hair);
+    text-decoration: none; color: var(--cream); display: flex; align-items: flex-end; transition: border-color 0.3s, transform 0.35s;
+  }
+  .portal:hover { border-color: var(--brass); transform: translateY(-6px); }
+  .portal img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s; }
+  .portal:hover img { transform: scale(1.06); }
+  .portal::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(7,5,4,0.94) 8%, rgba(7,5,4,0.12) 60%); }
+  .portal-t { position: relative; z-index: 2; padding: 22px; }
+  .portal-t small { font-family: var(--mono); font-size: 9.5px; color: var(--brass); letter-spacing: 0.18em; text-transform: uppercase; }
+  .portal-t h2 { font-family: var(--serif); font-size: 36px; font-weight: 400; line-height: 0.98; margin-top: 4px; }
+
+  @media (max-width: 1000px) {
+    .hero-content { grid-template-columns: 1fr; }
+    .hero-play-cluster { align-items: flex-start; }
+    .scene-tabs { grid-template-columns: repeat(2, 1fr); }
+    .portal-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 640px) {
+    .variant-bar { top: 12px; right: 12px; }
+    .variant-bar span { display: none; }
+    .hero-content, .scene-tabs, .portals { padding-left: 16px; padding-right: 16px; }
+    .hero-play-cluster { align-items: flex-start; }
+    .scene-tabs { gap: 8px; }
+    .sc-tab { padding: 9px 10px; }
+    .sc-tab strong { font-size: 18px; }
+    .portal-grid { grid-template-columns: 1fr; }
+    .portal { aspect-ratio: 16/10; }
+  }
 </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <h1>Teo Peralez — <em>5 Interactive Concepts</em></h1>
-      <small>Tap any world · Live Audio &amp; Mobile Ready</small>
-    </header>
-    <div class="grid">
-      <a class="card" href="01-backstage-turntable.html">
-        <img src="assets/hero_h6.jpg" alt="Backstage Listening Room" />
-        <div class="body"><small>Concept I</small><h2>Backstage Listening Room</h2><p>Live cigar-smoke canvas, spinning 33⅓ RPM turntable &amp; tonearm, dancing VU meters, velvet gold-foil lyrics.</p></div>
+  <section class="stage-hero" id="stage-hero">
+    <div id="hero-layers"></div>
+    <div class="hero-veil"></div>
+    <canvas id="smoke-canvas"></canvas>
+
+    <div class="variant-bar" title="Compare both generated hero photos for this scene">
+      <span>Hero Option</span>
+      <button class="v-btn active" id="opt-a">Photo A</button>
+      <button class="v-btn" id="opt-b">Photo B</button>
+    </div>
+
+    <div class="hero-content">
+      <div>
+        <div class="hero-kicker" id="h-kicker">UNIFIED · WHISKEY LULLABIES</div>
+        <h1 class="hero-title" id="h-title">Teo <em>Peralez</em></h1>
+        <div class="hero-links" id="h-albums"></div>
+      </div>
+
+      <div class="hero-play-cluster">
+        <button class="play-pill" id="h-play-btn">
+          <span class="play-orb" id="h-play-ico"></span>
+          <span id="h-play-label">Play “Whiskey Lullabies”</span>
+        </button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a class="btn gold" href="store.html">Shop Direct</a>
+          <a class="btn" href="albums.html">3D Albums &rarr;</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="scene-tabs" id="scene-tabs"></div>
+  </section>
+
+  <section class="portals">
+    <div class="portal-grid">
+      <a class="portal" href="albums.html">
+        <img src="assets/alb_whiskey.jpg" alt="Albums 3D Picker" />
+        <div class="portal-t"><small>01 · 3D Picker</small><h2>Albums</h2></div>
       </a>
-      <a class="card" href="02-el-grabado-exhibition.html">
-        <img src="assets/alb_deseo.jpg" alt="El Grabado" />
-        <div class="body"><small>Concept II</small><h2>El Grabado Exhibition</h2><p>Cotton-rag museum atelier, unfolding 3-wing Gatefold LP, darkroom YouTube light table, expanding Woodcut altarpiece.</p></div>
+      <a class="portal" href="store.html">
+        <img src="assets/merch_vinyl_whiskey.jpg" alt="Original Store" />
+        <div class="portal-t"><small>02 · Direct &amp; Stream</small><h2>Shop &amp; Stream</h2></div>
       </a>
-      <a class="card" href="03-midnight-rain-cinema.html">
-        <img src="assets/alb_rain.jpg" alt="4 AM in Rain" />
-        <div class="body"><small>Concept III</small><h2>4 AM in Rain</h2><p>Live falling-rain &amp; neon bokeh canvas, 3D perspective Cover-Flow with floor reflections, docked bottom audio bar.</p></div>
+      <a class="portal" href="lyrics.html">
+        <img src="assets/alb_deseo.jpg" alt="Lyrics Vault" />
+        <div class="portal-t"><small>03 · Search &amp; Sync</small><h2>Lyrics</h2></div>
       </a>
-      <a class="card" href="04-analog-fm-vault.html">
-        <img src="assets/alb_krfc_k4.jpg" alt="88.9 FM & Tape Vault" />
-        <div class="body"><small>Concept IV</small><h2>88.9 FM &amp; Tape Vault</h2><p>Interactive backlit FM radio dial, spinning dual-reel tape deck, brass-clipped parchment lyrics, broadcast monitor bay.</p></div>
-      </a>
-      <a class="card" href="05-monolith-stage.html">
-        <img src="assets/hero_h1.jpg" alt="The Monolith Stage" />
-        <div class="body"><small>Concept V</small><h2>The Monolith Stage</h2><p>Stark B&amp;W floor-guitar sculpture, cursor-following cover index that parts like stage curtains, expanding 3-panel mural.</p></div>
+      <a class="portal" href="join.html">
+        <img src="assets/alb_krfc_k1.jpg" alt="Join & Livestreams" />
+        <div class="portal-t"><small>04 · Patrons &amp; Live</small><h2>Join &amp; Live</h2></div>
       </a>
     </div>
-  </div>
+  </section>
+
+  <script src="catalog.js"></script>
+  <script src="shell.js"></script>
+  <script>
+    window.initShell('home');
+
+    const SCENES = [
+      {
+        id: 'unified',
+        kicker: '01 · BACKSTAGE · WHISKEY LULLABIES',
+        tabNum: '01 · UNIFIED',
+        tabTitle: 'Whiskey Lullabies',
+        h1: 'Teo <em>Peralez</em>',
+        imgA: 'assets/hero_h6.jpg',
+        imgB: 'assets/hero_unified_2_closing_time.jpg',
+        playAlb: 'whiskey-lullabies',
+        playTr: 13,
+        playText: 'Play “Whiskey Lullabies” · Live Lyrics',
+        albums: ['whiskey-lullabies'],
+      },
+      {
+        id: 'latin',
+        kicker: '02 · LATIN ROOTS',
+        tabNum: '02 · HERITAGE',
+        tabTitle: 'Latin Roots',
+        h1: 'Latin <em>Roots</em>',
+        imgA: 'assets/hero_latin_1_cantina.jpg',
+        imgB: 'assets/hero_latin_2_backroom_still.jpg',
+        playAlb: 'por-deseo',
+        playTr: 1,
+        playText: 'Play “Black Market Love” · Live Lyrics',
+        albums: ['por-deseo', 'whiskey-lullabies'],
+      },
+      {
+        id: 'colorado',
+        kicker: '03 · COLORADO BLUES',
+        tabNum: '03 · FRONT RANGE',
+        tabTitle: 'Colorado Blues',
+        h1: 'Colorado <em>Blues</em>',
+        imgA: 'assets/hero_colorado_1_tavern_rain.jpg',
+        imgB: 'assets/hero_colorado_2_porch_still.jpg',
+        playAlb: 'rain',
+        playTr: 4,
+        playText: 'Play “Rain” · Live Lyrics',
+        albums: ['rain', 'live-on-889-krfc', 'songs-from-the-road'],
+      },
+      {
+        id: 'nebraska',
+        kicker: '04 · NEBRASKA SOUL',
+        tabNum: '04 · HEARTLAND',
+        tabTitle: 'Nebraska Soul',
+        h1: 'Nebraska <em>Soul</em>',
+        imgA: 'assets/hero_nebraska_1_diner.jpg',
+        imgB: 'assets/hero_nebraska_2_porch_storm.jpg',
+        playAlb: 'songs-from-the-road',
+        playTr: 3,
+        playText: 'Play “Watching Movies Alone”',
+        albums: ['the-smell-of-burning-leaves', 'revolution', 'done-gone-folk'],
+      },
+    ];
+
+    let curScene = 0;
+    let photoVariant = 'A';
+    let autoTimer = null;
+
+    const layersWrap = document.getElementById('hero-layers');
+    function rebuildLayers() {
+      layersWrap.innerHTML = SCENES.map((sc, i) => `
+        <div class="hero-layer ${i === curScene ? 'active' : ''}" style="background-image:url('${photoVariant === 'A' ? sc.imgA : sc.imgB}')"></div>
+      `).join('');
+    }
+
+    function renderScene() {
+      const sc = SCENES[curScene];
+      document.querySelectorAll('.hero-layer').forEach((el, i) => el.classList.toggle('active', i === curScene));
+      document.getElementById('h-kicker').textContent = sc.kicker;
+      document.getElementById('h-title').innerHTML = sc.h1;
+      document.getElementById('h-play-label').textContent = sc.playText;
+      document.getElementById('h-play-ico').innerHTML = window.TP_ICONS.play;
+
+      const shortName = {
+        'the-smell-of-burning-leaves': 'Burning Leaves',
+        'revolution': 'Revolution',
+        'songs-from-the-road': 'Songs From the Road',
+      };
+      document.getElementById('h-albums').innerHTML = sc.albums.map(aid => {
+        const alb = window.TEO_CATALOG.albums.find(a => a.id === aid);
+        const lbl = shortName[aid] || alb.title;
+        return `
+          <a class="hero-album-chip" href="albums.html?album=${aid}">
+            <img src="${window.TP_COVERS[aid]}" alt="${esc(alb.title)}" />
+            <span>${esc(lbl)} (${alb.year}) &rarr;</span>
+          </a>
+        `;
+      }).join('');
+
+      document.getElementById('scene-tabs').innerHTML = SCENES.map((s, i) => `
+        <button class="sc-tab ${i === curScene ? 'active' : ''}" data-i="${i}">
+          <small>${s.tabNum}</small>
+          <strong>${s.tabTitle}</strong>
+          <div class="sc-bar"></div>
+        </button>
+      `).join('');
+      document.querySelectorAll('.sc-tab').forEach(b => b.onclick = () => {
+        curScene = Number(b.dataset.i);
+        renderScene();
+        restartAuto();
+      });
+    }
+
+    function restartAuto() {
+      clearInterval(autoTimer);
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      autoTimer = setInterval(() => {
+        curScene = (curScene + 1) % SCENES.length;
+        renderScene();
+      }, 7500);
+    }
+
+    document.getElementById('opt-a').onclick = () => {
+      photoVariant = 'A';
+      document.getElementById('opt-a').classList.add('active');
+      document.getElementById('opt-b').classList.remove('active');
+      rebuildLayers();
+    };
+    document.getElementById('opt-b').onclick = () => {
+      photoVariant = 'B';
+      document.getElementById('opt-b').classList.add('active');
+      document.getElementById('opt-a').classList.remove('active');
+      rebuildLayers();
+    };
+
+    document.getElementById('h-play-btn').onclick = () => {
+      const sc = SCENES[curScene];
+      window.TP_PLAYER.playTrack(sc.playAlb, sc.playTr, true);
+    };
+
+    // Volumetric Smoke & Golden Dust Motes Canvas
+    (function () {
+      const c = document.getElementById('smoke-canvas'), ctx = c.getContext('2d');
+      let w, h;
+      const sz = () => { w = c.width = c.parentElement.offsetWidth; h = c.height = c.parentElement.offsetHeight; };
+      sz(); window.addEventListener('resize', sz);
+      const wisps = Array.from({ length: 12 }, () => ({ x: Math.random() * w, y: Math.random() * h, r: 90 + Math.random() * 140, vx: (Math.random() - 0.3) * 0.24, vy: -(0.14 + Math.random() * 0.18), a: 0.03 + Math.random() * 0.03 }));
+      const motes = Array.from({ length: 40 }, () => ({ x: Math.random() * w, y: Math.random() * h, r: 0.8 + Math.random() * 2, vx: (Math.random() - 0.5) * 0.22, vy: -(0.12 + Math.random() * 0.28), a: 0.2 + Math.random() * 0.45 }));
+      const red = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      (function loop() {
+        ctx.clearRect(0, 0, w, h);
+        for (const p of wisps) {
+          const g = ctx.createRadialGradient(p.x, p.y, 4, p.x, p.y, p.r);
+          g.addColorStop(0, `rgba(225,195,155,${p.a})`); g.addColorStop(1, 'rgba(225,195,155,0)');
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+          if (!red) { p.x += p.vx; p.y += p.vy; if (p.y + p.r < 0) { p.y = h + p.r; p.x = Math.random() * w; } }
+        }
+        for (const m of motes) {
+          ctx.fillStyle = `rgba(245,200,125,${m.a})`; ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2); ctx.fill();
+          if (!red) { m.x += m.vx; m.y += m.vy; if (m.y < -10) { m.y = h + 10; m.x = Math.random() * w; } }
+        }
+        if (!red) requestAnimationFrame(loop);
+      })();
+    })();
+
+    rebuildLayers();
+    renderScene();
+    restartAuto();
+  </script>
 </body>
 </html>

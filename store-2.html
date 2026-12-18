@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Shop &amp; Stream (Store Concept B: Listening Counter) — Teo Peralez</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="shell.css" />
+<style>
+  .concept-switch {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    padding: 10px 14px; border-radius: 12px; background: var(--elev); border: 1px solid var(--brass-dim); margin-bottom: 28px;
+  }
+  .concept-switch span { font-family: var(--mono); font-size: 10px; color: var(--brass); letter-spacing: 0.14em; text-transform: uppercase; margin-right: 6px; }
+  .cs-tab { padding: 6px 13px; border-radius: 999px; font-family: var(--mono); font-size: 10.5px; text-decoration: none; color: var(--muted); border: 1px solid var(--hair); }
+  .cs-tab.active, .cs-tab:hover { background: var(--brass); color: #120b06; border-color: var(--brass); font-weight: 600; }
+
+  /* Split-Screen Tactile Record Shop Counter */
+  .counter {
+    display: grid; grid-template-columns: 0.78fr 1.22fr; gap: 28px; align-items: start; margin-bottom: 48px;
+  }
+  .rack { border: 1px solid var(--hair); border-radius: 14px; overflow: hidden; background: var(--elev); }
+  .r-item {
+    width: 100%; display: grid; grid-template-columns: 62px 1fr auto; gap: 12px; align-items: center;
+    padding: 12px 14px; border: none; border-bottom: 1px solid var(--hair); background: none; color: var(--cream);
+    text-align: left; cursor: pointer; transition: background 0.2s;
+  }
+  .r-item:hover { background: rgba(255,255,255,0.03); }
+  .r-item.active { background: var(--brass-soft); border-left: 3px solid var(--brass); }
+  .r-item img { width: 62px; height: 48px; object-fit: cover; border-radius: 6px; }
+  .r-item small { font-family: var(--mono); font-size: 9.5px; color: var(--brass); display: block; text-transform: uppercase; }
+  .r-item strong { font-size: 14px; display: block; line-height: 1.2; }
+  .r-item b { font-family: var(--serif); font-style: italic; font-size: 24px; font-weight: 400; color: var(--brass); }
+
+  .showcase {
+    position: sticky; top: 108px; background: linear-gradient(160deg, #17120e, #0c0907);
+    border: 1px solid var(--brass-dim); border-radius: 18px; overflow: hidden;
+  }
+  .showcase img { width: 100%; aspect-ratio: 16/10; object-fit: cover; display: block; }
+  .sc-body { padding: 28px 30px; }
+  .sc-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+  .sc-head h2 { font-family: var(--serif); font-size: clamp(34px, 3.8vw, 50px); font-weight: 400; line-height: 0.98; }
+  .sc-head strong { font-family: var(--serif); font-style: italic; font-size: 40px; color: var(--brass); }
+  .opts { display: flex; flex-wrap: wrap; gap: 7px; margin: 16px 0; }
+  .op { padding: 6px 12px; border-radius: 8px; border: 1px solid var(--hair); background: none; color: var(--cream); font-family: var(--mono); font-size: 10.5px; cursor: pointer; }
+  .op.active { border-color: var(--brass); background: var(--brass-soft); color: var(--brass); }
+  .sc-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+
+  .elsewhere { border-top: 1px solid var(--hair); padding-top: 30px; display: flex; justify-content: space-between; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .elsewhere h2 { font-family: var(--serif); font-size: 34px; font-weight: 400; }
+  .elsewhere h2 em { font-style: italic; color: var(--brass); }
+
+  @media (max-width: 960px) {
+    .counter { grid-template-columns: 1fr; }
+    .showcase { position: static; order: -1; }
+  }
+</style>
+</head>
+<body>
+  <main class="page-wrap">
+    <div class="concept-switch">
+      <span>3 Original Store Concepts:</span>
+      <a class="cs-tab" href="store.html">Concept A · Backstage Boutique</a>
+      <a class="cs-tab active" href="store-2.html">Concept B · Listening Counter</a>
+      <a class="cs-tab" href="store-3.html">Concept C · Print Atelier</a>
+    </div>
+
+    <div class="page-top">
+      <div><small>Store Concept B · Listen Before You Buy</small><h1>Record <em>Counter</em></h1></div>
+      <small>TAP ANY ITEM TO INSPECT &amp; PREVIEW</small>
+    </div>
+
+    <section class="counter">
+      <div class="rack" id="rack"></div>
+      <article class="showcase" id="showcase"></article>
+    </section>
+
+    <section class="elsewhere">
+      <h2>Stream &amp; <em>Buy Elsewhere</em></h2>
+      <div style="display:flex;flex-wrap:wrap;gap:9px;" id="ext-links"></div>
+    </section>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="shell.js"></script>
+  <script>
+    window.initShell('store');
+    const P = window.TP_PRODUCTS, I = window.TP_ICONS, L = window.TEO_CATALOG.links;
+    let idx = 1; // Showcase Por Deseo Tee by default!
+    let selVar = P[idx].variants[0] || '', selSize = P[idx].sizes[2] || P[idx].sizes[0] || '';
+
+    function render() {
+      document.getElementById('rack').innerHTML = P.map((it, i) => `
+        <button class="r-item ${i === idx ? 'active' : ''}" data-i="${i}">
+          <img src="${it.image}" alt="${esc(it.title)}" />
+          <div><small>${esc(it.badge)}</small><strong>${esc(it.title)}</strong></div>
+          <b>$${it.price}</b>
+        </button>
+      `).join('');
+      document.querySelectorAll('.r-item').forEach(b => b.onclick = () => {
+        idx = Number(b.dataset.i);
+        selVar = P[idx].variants[0] || '';
+        selSize = P[idx].sizes[2] || P[idx].sizes[0] || '';
+        render();
+      });
+
+      const it = P[idx];
+      document.getElementById('showcase').innerHTML = `
+        <img src="${it.image}" alt="${esc(it.title)}" />
+        <div class="sc-body">
+          <small style="font-family:var(--mono);font-size:10px;color:var(--brass);letter-spacing:0.16em;">${esc(it.badge)}</small>
+          <div class="sc-head"><h2>${esc(it.title)}</h2><strong>$${it.price}</strong></div>
+          ${it.variants.length ? `<div class="opts">${it.variants.map(v => `<button class="op ${v === selVar ? 'active' : ''}" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div>` : ''}
+          ${it.sizes.length ? `<div class="opts">${it.sizes.map(s => `<button class="op ${s === selSize ? 'active' : ''}" data-s="${s}">${s}</button>`).join('')}</div>` : ''}
+          <div class="sc-actions">
+            <button class="btn gold" id="sc-add">${I.bag} Add to Bag — $${it.price}</button>
+            <button class="btn" id="sc-play">${I.play} Play Track + Live Lyrics</button>
+          </div>
+          <p style="font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:16px;">${esc(it.fulfillment)}</p>
+        </div>
+      `;
+      document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { selVar = b.dataset.v; render(); });
+      document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { selSize = b.dataset.s; render(); });
+      document.getElementById('sc-add').onclick = () => window.TP_CART.add({ ...it, variant: selVar, size: selSize });
+      document.getElementById('sc-play').onclick = () => window.TP_PLAYER.playTrack(it.albumId, it.trackNum, true);
+    }
+
+    document.getElementById('ext-links').innerHTML = `
+      <a class="btn" href="${L.spotifyArtist}" target="_blank">${I.spotify} Spotify</a>
+      <a class="btn" href="${L.appleArtist}" target="_blank">${I.apple} Apple Music</a>
+      <a class="btn" href="${L.youtubeMusic}" target="_blank">${I.youtube} YouTube Music</a>
+      <a class="btn" href="${L.bandcamp}" target="_blank">${I.bandcamp} Bandcamp</a>
+      <a class="btn" href="${L.personalStore}" target="_blank">Zazzle Archive ↗</a>
+    `;
+    render();
+  </script>
+</body>
+</html>

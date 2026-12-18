@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Shop &amp; Stream (Store Concept C: Collector's Press Atelier) — Teo Peralez</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="shell.css" />
+<style>
+  body { background: #f3ede1; color: #141210; }
+  .concept-switch {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    padding: 10px 14px; border: 1.5px solid #141210; background: #fcf9f2; margin-bottom: 28px;
+  }
+  .concept-switch span { font-family: var(--mono); font-size: 10px; color: #c43020; letter-spacing: 0.14em; text-transform: uppercase; margin-right: 6px; }
+  .cs-tab { padding: 6px 13px; font-family: var(--mono); font-size: 10.5px; text-decoration: none; color: #4e473e; border: 1px solid rgba(20,18,16,0.25); }
+  .cs-tab.active, .cs-tab:hover { background: #c43020; color: #f3ede1; border-color: #c43020; font-weight: 600; }
+
+  .page-top { border-bottom: 2px solid #141210; }
+  .page-top h1 { font-family: 'Fraunces', Georgia, serif; color: #141210; }
+  .page-top h1 em { color: #c43020; }
+  .page-top small { color: #c43020; }
+
+  /* Numbered Collector Ledger */
+  .atelier { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 36px; align-items: start; margin-bottom: 50px; }
+  .ledger { border-top: 2px solid #141210; }
+  .l-row {
+    display: grid; grid-template-columns: 62px 1fr auto auto; gap: 14px; align-items: center;
+    padding: 18px 8px; border-bottom: 1px solid rgba(20,18,16,0.18); cursor: pointer; transition: all 0.2s;
+  }
+  .l-row:hover, .l-row.active { background: #fcf9f2; padding-left: 16px; border-bottom-color: #c43020; }
+  .l-row span.n { font-family: var(--mono); font-size: 10.5px; color: #c43020; }
+  .l-row h3 { font-family: 'Fraunces', Georgia, serif; font-size: 24px; font-weight: 500; line-height: 1.08; color: #141210; }
+  .l-row small { font-family: var(--mono); font-size: 10px; color: #5b5349; }
+  .l-row strong { font-family: 'Fraunces', Georgia, serif; font-style: italic; font-size: 26px; color: #141210; }
+  .at-btn {
+    padding: 7px 14px; border: 1.5px solid #141210; background: transparent; color: #141210;
+    font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; cursor: pointer; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .at-btn:hover { background: #141210; color: #f3ede1; }
+  .at-btn.red { background: #c43020; border-color: #c43020; color: #f3ede1; }
+  .at-btn.red:hover { background: #9e2215; }
+
+  .plate {
+    position: sticky; top: 108px; border: 1.5px solid #141210; background: #fcf9f2; padding: 18px;
+    box-shadow: 12px 12px 0 #e4dac8;
+  }
+  .plate img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border: 1px solid #141210; display: block; margin-bottom: 14px; }
+  .plate h2 { font-family: 'Fraunces', Georgia, serif; font-size: 30px; line-height: 1.05; margin: 4px 0 10px; color: #141210; }
+  .at-opts { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .ao { padding: 5px 10px; border: 1px solid rgba(20,18,16,0.3); background: #f3ede1; color: #141210; font-family: var(--mono); font-size: 10px; cursor: pointer; }
+  .ao.active { background: #141210; color: #f3ede1; border-color: #141210; }
+
+  .elsewhere { border-top: 2px solid #141210; padding-top: 28px; display: flex; justify-content: space-between; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .elsewhere h2 { font-family: 'Fraunces', Georgia, serif; font-size: 32px; color: #141210; }
+
+  @media (max-width: 960px) {
+    .atelier { grid-template-columns: 1fr; }
+    .plate { position: static; order: -1; }
+  }
+  @media (max-width: 640px) {
+    .l-row { grid-template-columns: 1fr auto; }
+    .l-row span.n, .l-row .at-btn { display: none; }
+  }
+</style>
+</head>
+<body>
+  <main class="page-wrap">
+    <div class="concept-switch">
+      <span>3 Original Store Concepts:</span>
+      <a class="cs-tab" href="store.html">Concept A · Backstage Boutique</a>
+      <a class="cs-tab" href="store-2.html">Concept B · Listening Counter</a>
+      <a class="cs-tab active" href="store-3.html">Concept C · Print Atelier</a>
+    </div>
+
+    <div class="page-top">
+      <div><small>Store Concept C · Archival Print-House Catalog</small><h1>Direct <em>Atelier</em></h1></div>
+      <small>EDITIONS 01 — 08</small>
+    </div>
+
+    <section class="atelier">
+      <div class="ledger" id="ledger"></div>
+      <aside class="plate" id="plate"></aside>
+    </section>
+
+    <section class="elsewhere">
+      <h2>Stream &amp; Buy Elsewhere</h2>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;" id="ext-links"></div>
+    </section>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="shell.js"></script>
+  <script>
+    window.initShell('store');
+    const P = window.TP_PRODUCTS, I = window.TP_ICONS, L = window.TEO_CATALOG.links;
+    let idx = 4; // Highlight Woodcut Print Triptych by default!
+    let selVar = P[idx].variants[0] || '', selSize = P[idx].sizes[2] || P[idx].sizes[0] || '';
+
+    function render() {
+      document.getElementById('ledger').innerHTML = P.map((it, i) => `
+        <div class="l-row ${i === idx ? 'active' : ''}" data-i="${i}">
+          <span class="n">ED. 0${i + 1}</span>
+          <div><h3>${esc(it.title)}</h3><small>${esc(it.badge)}</small></div>
+          <strong>$${it.price}</strong>
+          <button class="at-btn" data-quick="${i}">+ Bag</button>
+        </div>
+      `).join('');
+      document.querySelectorAll('.l-row').forEach(r => {
+        r.onmouseenter = () => { if (innerWidth > 960) { idx = Number(r.dataset.i); selVar = P[idx].variants[0] || ''; selSize = P[idx].sizes[2] || P[idx].sizes[0] || ''; render(); } };
+        r.onclick = (e) => {
+          const i = Number(r.dataset.i);
+          if (e.target.closest('[data-quick]')) {
+            const it = P[i]; window.TP_CART.add({ ...it, variant: it.variants[0] || '', size: it.sizes[2] || it.sizes[0] || '' }); return;
+          }
+          idx = i; selVar = P[idx].variants[0] || ''; selSize = P[idx].sizes[2] || P[idx].sizes[0] || ''; render();
+        };
+      });
+
+      const it = P[idx];
+      document.getElementById('plate').innerHTML = `
+        <img src="${it.image}" alt="${esc(it.title)}" />
+        <small style="font-family:var(--mono);font-size:10px;color:#c43020;letter-spacing:0.12em;">EDITION 0${idx + 1} · ${esc(it.badge)}</small>
+        <h2>${esc(it.title)} — $${it.price}</h2>
+        ${it.variants.length > 1 ? `<div class="at-opts">${it.variants.map(v => `<button class="ao ${v === selVar ? 'active' : ''}" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div>` : ''}
+        ${it.sizes.length ? `<div class="at-opts">${it.sizes.map(s => `<button class="ao ${s === selSize ? 'active' : ''}" data-s="${s}">${s}</button>`).join('')}</div>` : ''}
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+          <button class="at-btn red" id="p-add" style="flex:1;justify-content:center;">${I.bag} Add to Bag</button>
+          <button class="at-btn" id="p-play">${I.play} Audio</button>
+        </div>
+        <p style="font-family:var(--mono);font-size:9.5px;color:#5b5349;margin-top:12px;">${esc(it.fulfillment)}</p>
+      `;
+      document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { selVar = b.dataset.v; render(); });
+      document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { selSize = b.dataset.s; render(); });
+      document.getElementById('p-add').onclick = () => window.TP_CART.add({ ...it, variant: selVar, size: selSize });
+      document.getElementById('p-play').onclick = () => window.TP_PLAYER.playTrack(it.albumId, it.trackNum, false);
+    }
+
+    document.getElementById('ext-links').innerHTML = `
+      <a class="at-btn" href="${L.spotifyArtist}" target="_blank">${I.spotify} Spotify</a>
+      <a class="at-btn" href="${L.appleArtist}" target="_blank">${I.apple} Apple</a>
+      <a class="at-btn" href="${L.youtubeMusic}" target="_blank">${I.youtube} YouTube</a>
+      <a class="at-btn" href="${L.bandcamp}" target="_blank">${I.bandcamp} Bandcamp</a>
+      <a class="at-btn red" href="${L.personalStore}" target="_blank">Zazzle ↗</a>
+    `;
+    render();
+  </script>
+</body>
+</html>

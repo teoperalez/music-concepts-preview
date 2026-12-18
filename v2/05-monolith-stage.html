@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>V · The Monolith Stage — Teo Peralez</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --black: #080808; --chalk: #f4f0e8; --red: #d92626; --muted: #8a847b;
+    --line-d: rgba(244,240,232,0.16); --line-l: rgba(8,8,8,0.16);
+    --display: 'Anton', Impact, sans-serif; --serif: 'Instrument Serif', Georgia, serif; --mono: 'IBM Plex Mono', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; background: var(--black); color: var(--chalk); font-family: 'Inter', sans-serif; }
+  body { background: var(--black); overflow-x: hidden; }
+
+  /* Floating Hover Artwork Preview (Awwwards Cursor-Follow Signature!) */
+  .float-art {
+    position: fixed; top: 0; left: 0; z-index: 80; pointer-events: none;
+    width: 240px; height: 240px; border: 2px solid var(--chalk); overflow: hidden;
+    opacity: 0; transform: translate(-50%, -50%) scale(0.84) rotate(-6deg);
+    transition: opacity 0.25s, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: 0 32px 64px rgba(0,0,0,0.85);
+  }
+  .float-art.show { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(-2deg); }
+  .float-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  @media (pointer: coarse) { .float-art { display: none; } }
+
+  /* Minimal Architectural Header */
+  .nav {
+    position: sticky; top: 0; z-index: 60; background: rgba(8,8,8,0.9); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line-d); padding: 12px 30px; display: flex; justify-content: space-between; align-items: center; gap: 14px;
+  }
+  .brand { font-family: var(--display); font-size: 26px; letter-spacing: 0.05em; text-decoration: none; color: var(--chalk); }
+  .nav-r { display: flex; align-items: center; gap: 8px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 7px; padding: 8px 15px;
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase;
+    text-decoration: none; border: 1px solid currentColor; color: var(--chalk); background: transparent; cursor: pointer; transition: all 0.2s;
+  }
+  .btn:hover { background: var(--chalk); color: var(--black); }
+  .btn.red { background: var(--red); border-color: var(--red); color: #fff; }
+  .btn.red:hover { background: #f03030; color: #fff; }
+  .btn.dark { background: var(--black); border-color: var(--black); color: var(--chalk); }
+  .btn.dark:hover { background: var(--red); border-color: var(--red); }
+
+  /* MONUMENTAL KINETIC MONOCHROME HERO (HERO H1!) */
+  .mono-hero {
+    position: relative; min-height: 94svh; display: flex; flex-direction: column; justify-content: space-between;
+    overflow: hidden; border-bottom: 1px solid var(--line-d);
+  }
+  .hero-sculpture {
+    position: relative; flex: 1; display: grid; grid-template-columns: 1fr 1.05fr; max-width: 1440px; width: 100%; margin: 0 auto;
+  }
+  .hs-left {
+    padding: 48px 34px; display: flex; flex-direction: column; justify-content: space-between;
+    border-right: 1px solid var(--line-d);
+  }
+  .hs-left h1 {
+    font-family: var(--display); font-size: clamp(86px, 12.2vw, 186px); line-height: 0.82; letter-spacing: -0.01em; text-transform: uppercase;
+  }
+  .hs-left h1 span { color: var(--red); display: block; }
+  .hs-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .hs-right { position: relative; overflow: hidden; background: #000; min-height: 440px; }
+  .hs-right img { width: 100%; height: 100%; object-fit: cover; object-position: center 32%; display: block; transition: transform 1.2s ease, filter 0.6s; filter: contrast(1.08); }
+  .hs-right:hover img { transform: scale(1.04); filter: contrast(1.12) sepia(0.14); }
+  .ticker {
+    border-top: 1px solid var(--line-d); padding: 12px 0; overflow: hidden; white-space: nowrap;
+    background: #0d0d0d;
+  }
+  .ticker div { display: inline-block; font-family: var(--mono); font-size: 11px; letter-spacing: 0.24em; color: var(--muted); animation: tick 26s linear infinite; }
+  @keyframes tick { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* FULL-WIDTH KINETIC DISCOGRAPHY INDEX (CURTAINS PART INLINE!) */
+  .index-sec { max-width: 1440px; margin: 0 auto; padding: 84px 30px; }
+  .ix-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 28px; flex-wrap: wrap; gap: 14px; }
+  .ix-head h2 { font-family: var(--display); font-size: clamp(46px, 5.5vw, 76px); line-height: 0.9; text-transform: uppercase; }
+  .ix-head small { font-family: var(--mono); font-size: 10.5px; color: var(--red); letter-spacing: 0.18em; }
+
+  .ix-list { border-top: 1px solid var(--line-d); }
+  .ix-item { border-bottom: 1px solid var(--line-d); }
+  .ix-row {
+    width: 100%; background: none; border: none; color: var(--chalk); padding: 22px 10px;
+    display: grid; grid-template-columns: 64px 1fr auto auto; gap: 18px; align-items: center;
+    text-align: left; cursor: pointer; transition: padding-left 0.3s, background 0.25s;
+  }
+  .ix-row:hover { padding-left: 24px; background: rgba(255,255,255,0.03); }
+  .ix-item.open .ix-row { background: rgba(217,38,38,0.12); padding-left: 20px; }
+  .ix-num { font-family: var(--mono); font-size: 11px; color: var(--red); }
+  .ix-name { font-family: var(--display); font-size: clamp(30px, 4.2vw, 56px); line-height: 0.94; text-transform: uppercase; }
+  .ix-yr { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .ix-plus { font-family: var(--mono); font-size: 18px; color: var(--red); }
+
+  /* Parted Stage-Curtain Inner Drawer */
+  .curtain-inner {
+    display: none; grid-template-columns: 300px 0.95fr 1.05fr; gap: 28px;
+    padding: 28px 20px 36px; background: #101010; border-top: 1px solid var(--line-d);
+  }
+  .ix-item.open .curtain-inner { display: grid; }
+  .ci-cover img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; margin-bottom: 14px; border: 1px solid var(--line-d); }
+  .ci-links { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ci-tracks { max-height: 440px; overflow-y: auto; border-right: 1px solid var(--line-d); padding-right: 16px; }
+  .ctr { display: flex; align-items: center; gap: 10px; padding: 9px 8px; border-bottom: 1px solid rgba(244,240,232,0.07); cursor: pointer; }
+  .ctr:hover { background: rgba(255,255,255,0.04); }
+  .ctr.active { background: rgba(217,38,38,0.16); }
+  .cp { width: 26px; height: 26px; border: 1px solid var(--line-d); background: none; color: var(--chalk); display: grid; place-items: center; cursor: pointer; flex-shrink: 0; }
+  .cp.playing, .cp:hover { background: var(--red); border-color: var(--red); color: #fff; }
+  .ci-lyr { max-height: 440px; overflow-y: auto; padding-left: 6px; }
+  .ci-lyr small { font-family: var(--mono); font-size: 10px; color: var(--red); letter-spacing: 0.16em; }
+  .ci-lyr h4 { font-family: var(--serif); font-style: italic; font-size: 40px; font-weight: 400; margin: 4px 0 16px; }
+  .ci-lyr pre { font-family: 'Inter', sans-serif; font-size: 15.5px; line-height: 1.85; white-space: pre-wrap; color: #ddd6cb; font-weight: 300; }
+
+  /* FULL-BLEED INTERACTIVE YOUTUBE CURTAIN */
+  .yt-stage { position: relative; min-height: 600px; border-top: 1px solid var(--line-d); border-bottom: 1px solid var(--line-d); display: flex; align-items: flex-end; overflow: hidden; }
+  .yt-bg { position: absolute; inset: 0; background-size: cover; background-position: center; transition: background-image 0.4s; filter: brightness(0.45) contrast(1.08); }
+  .yt-inner { position: relative; z-index: 2; max-width: 1440px; width: 100%; margin: 0 auto; padding: 64px 30px; }
+  .yt-rows { border-top: 1px solid rgba(244,240,232,0.28); margin-top: 28px; }
+  .yt-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 18px; padding: 20px 10px;
+    border-bottom: 1px solid rgba(244,240,232,0.22); text-decoration: none; color: var(--chalk); transition: padding-left 0.25s;
+  }
+  .yt-row:hover { padding-left: 24px; color: #fff; }
+  .yt-row strong { font-family: var(--display); font-size: clamp(24px, 3.2vw, 44px); text-transform: uppercase; letter-spacing: 0.02em; }
+  .yt-row span { font-family: var(--mono); font-size: 11px; color: var(--red); }
+
+  /* CHALK GALLERY STORE */
+  .chalk-band { background: var(--chalk); color: var(--black); }
+  .chalk-in { max-width: 1440px; margin: 0 auto; padding: 84px 30px; }
+  .ed-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .ed {
+    border: 1.5px solid var(--black); background: #fffdf8; text-decoration: none; color: var(--black);
+    display: flex; flex-direction: column; transition: transform 0.28s, box-shadow 0.28s;
+  }
+  .ed:hover { transform: translate(-4px,-4px); box-shadow: 8px 8px 0 var(--red); }
+  .ed img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-bottom: 1.5px solid var(--black); display: block; }
+  .ed-b { padding: 16px 18px; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .ed-b small { font-family: var(--mono); font-size: 9.5px; color: var(--red); display: block; text-transform: uppercase; }
+  .ed-b h3 { font-family: var(--display); font-size: 26px; text-transform: uppercase; line-height: 1; }
+  .ed-b strong { font-family: var(--display); font-size: 30px; }
+
+  /* EXPANDING 3-PANEL MURAL (THREE ROOTS) */
+  .mural-wrap { max-width: 1440px; margin: 0 auto; padding: 84px 30px; }
+  .mural { display: flex; gap: 12px; height: 560px; }
+  .panel {
+    flex: 1; position: relative; overflow: hidden; border: 1px solid var(--line-d); cursor: pointer;
+    display: flex; align-items: flex-end; transition: flex 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .panel.active, .panel:hover { flex: 2.3; border-color: var(--red); }
+  .panel img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s; }
+  .panel:hover img { transform: scale(1.05); }
+  .panel::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(8,8,8,0.92) 8%, transparent 55%); }
+  .panel-t { position: relative; z-index: 2; padding: 26px; }
+  .panel-t small { font-family: var(--mono); font-size: 10px; color: var(--red); letter-spacing: 0.16em; }
+  .panel-t h3 { font-family: var(--display); font-size: 46px; text-transform: uppercase; line-height: 0.92; margin: 4px 0 6px; }
+  .panel-t blockquote { font-family: var(--serif); font-style: italic; font-size: 20px; color: #e2dbd0; }
+
+  .foot { max-width: 1440px; margin: 0 auto; padding: 42px 30px 60px; border-top: 1px solid var(--line-d); display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .foot form { display: flex; gap: 8px; }
+  .foot input { padding: 9px 12px; border: 1px solid var(--line-d); background: #121212; color: var(--chalk); font-family: var(--mono); font-size: 11px; }
+
+  @media (max-width: 1060px) {
+    .hero-sculpture, .curtain-inner { grid-template-columns: 1fr; }
+    .hs-left { border-right: none; border-bottom: 1px solid var(--line-d); }
+    .ci-tracks { border-right: none; border-bottom: 1px solid var(--line-d); padding-right: 0; padding-bottom: 16px; max-height: 240px; }
+    .ed-grid { grid-template-columns: repeat(2, 1fr); }
+    .mural { flex-direction: column; height: auto; }
+    .panel { min-height: 360px; }
+  }
+  @media (max-width: 640px) {
+    .nav { padding: 10px 16px; }
+    .hide-m { display: none; }
+    .hs-left, .index-sec, .yt-inner, .chalk-in, .mural-wrap, .foot { padding-left: 16px; padding-right: 16px; }
+    .ix-row { grid-template-columns: 36px 1fr auto; }
+    .ix-yr { display: none; }
+    .ed-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <div class="float-art" id="float-art"><img id="float-img" src="../assets/alb_whiskey.jpg" alt="" /></div>
+
+  <nav class="nav">
+    <a class="brand" href="#top">TEO PERALEZ</a>
+    <div class="nav-r">
+      <a class="btn hide-m" href="#index">Records</a>
+      <a class="btn hide-m" href="#videos">YouTube</a>
+      <a class="btn hide-m" href="#store">Store</a>
+      <a class="btn hide-m" href="https://www.teoperalez.com" target="_blank">Hub</a>
+      <a class="btn red" href="https://www.zazzle.com/store/teoperalez" target="_blank">Personal Store</a>
+    </div>
+  </nav>
+
+  <header class="mono-hero" id="top">
+    <div class="hero-sculpture">
+      <div class="hs-left">
+        <small style="font-family:var(--mono);font-size:10.5px;color:var(--red);letter-spacing:0.2em;">2008 — PRESENT · 8 RECORDS</small>
+        <h1>TEO<span>PERALEZ</span></h1>
+        <div class="hs-controls">
+          <button class="btn red" id="hero-play">▶ Play “Black Market Love”</button>
+          <a class="btn" href="#index">Index &amp; Lyrics &darr;</a>
+          <a class="btn" href="#store">Direct Store</a>
+        </div>
+      </div>
+      <div class="hs-right">
+        <img src="../assets/hero_h1.jpg" alt="Teo Peralez monochrome guitar portrait" />
+      </div>
+    </div>
+    <div class="ticker">
+      <div>WHISKEY LULLABIES · POR DESEO · RAIN · SONGS FROM THE ROAD · DONE. GONE. FOLK. · REVOLUTION · LIVE ON 88.9 KRFC · THE SMELL OF BURNING LEAVES · WHISKEY LULLABIES · POR DESEO · RAIN · SONGS FROM THE ROAD · DONE. GONE. FOLK. · REVOLUTION · LIVE ON 88.9 KRFC · THE SMELL OF BURNING LEAVES · </div>
+    </div>
+  </header>
+
+  <section class="index-sec" id="index">
+    <div class="ix-head"><h2>Discography <em>Index</em></h2><small>HOVER COVER · CLICK TO PART CURTAIN</small></div>
+    <div class="ix-list" id="ix-list"></div>
+  </section>
+
+  <section class="yt-stage" id="videos">
+    <div class="yt-bg" id="yt-bg"></div>
+    <div class="yt-inner">
+      <div class="ix-head" style="margin-bottom:10px;"><h2>YouTube Sessions</h2><small>HOVER TO PROJECT</small></div>
+      <div class="yt-rows" id="yt-rows"></div>
+    </div>
+  </section>
+
+  <section class="chalk-band" id="store">
+    <div class="chalk-in">
+      <div class="ix-head">
+        <h2>Direct Store</h2>
+        <a class="btn red" href="https://www.zazzle.com/store/teoperalez" target="_blank">Open Personal Store &rarr;</a>
+      </div>
+      <div class="ed-grid" id="ed-grid"></div>
+    </div>
+  </section>
+
+  <section class="mural-wrap" id="roots">
+    <div class="ix-head"><h2>Three Roots</h2><small>LATIN · COLORADO · NEBRASKA</small></div>
+    <div class="mural" id="mural"></div>
+  </section>
+
+  <footer class="foot">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <a class="btn red" href="https://patreon.com/user?u=54651563" target="_blank">Patreon</a>
+      <a class="btn" href="https://www.zazzle.com/store/teoperalez" target="_blank">Personal Store</a>
+      <a class="btn" href="https://www.youtube.com/channel/UCLq1g80Ezafjci5aizWg69w" target="_blank">YouTube</a>
+      <a class="btn" href="https://www.teoperalez.com" target="_blank">teoperalez.com</a>
+    </div>
+    <form onsubmit="event.preventDefault(); this.querySelector('button').textContent='DONE ✓';">
+      <input type="email" placeholder="Mailing list email" required />
+      <button class="btn red" type="submit">Join</button>
+    </form>
+  </footer>
+
+  <script src="catalog.js"></script>
+  <script src="shared.js"></script>
+  <script>
+    const COVERS = {
+      'whiskey-lullabies': '../assets/alb_whiskey.jpg', 'por-deseo': '../assets/alb_deseo.jpg', 'rain': '../assets/alb_rain.jpg',
+      'songs-from-the-road': '../assets/alb_road_s3.jpg', 'done-gone-folk': '../assets/alb_folk_f2.jpg', 'revolution': '../assets/alb_rev_v4.jpg',
+      'live-on-889-krfc': '../assets/alb_krfc_k1.jpg', 'the-smell-of-burning-leaves': '../assets/alb_burn_b4.jpg',
+    };
+    const BIOS_IMG = { 'latin-roots': '../assets/bio_latin_b.jpg', 'colorado-blues': '../assets/bio_colorado_b.jpg', 'nebraska-soul': '../assets/bio_nebraska_b.jpg' };
+    const { albums, bios, videos, storeItems, links } = window.TEO_CATALOG;
+    const I = window.TEO_ICONS;
+
+    const floatArt = document.getElementById('float-art'), floatImg = document.getElementById('float-img');
+    window.addEventListener('mousemove', e => {
+      floatArt.style.left = (e.clientX + 24) + 'px';
+      floatArt.style.top = (e.clientY - 12) + 'px';
+    });
+
+    let openId = 'whiskey-lullabies', openTr = 2;
+    document.getElementById('hero-play').onclick = () => {
+      const a = albums[0], t = a.tracks[1];
+      window.TEO_AUDIO.toggle({ key: `${a.id}::${t.number}`, url: t.previewUrl, albumTitle: a.title, trackTitle: t.title, cover: COVERS[a.id] });
+    };
+
+    function renderIndex(s) {
+      document.getElementById('ix-list').innerHTML = albums.map((a, idx) => {
+        const isOpen = a.id === openId;
+        const tr = a.tracks.find(t => t.number === openTr) || a.tracks[0];
+        return `
+          <div class="ix-item ${isOpen ? 'open' : ''}" data-id="${a.id}">
+            <button class="ix-row" data-cover="${COVERS[a.id]}" data-id="${a.id}">
+              <span class="ix-num">0${idx + 1}</span>
+              <span class="ix-name">${escapeHtml(a.title)}</span>
+              <span class="ix-yr">${a.year} · ${a.trackCount} TRK</span>
+              <span class="ix-plus">${isOpen ? '—' : '+'}</span>
+            </button>
+            ${isOpen ? `
+              <div class="curtain-inner">
+                <div class="ci-cover">
+                  <img src="${COVERS[a.id]}" alt="${escapeHtml(a.title)}" />
+                  <div class="ci-links">
+                    <a class="btn red" href="#store">FLAC $${a.digitalPrice} · LP $${a.vinylPrice}</a>
+                    <a class="btn" href="${a.links.spotify}" target="_blank">${I.spotify}</a>
+                    <a class="btn" href="${a.links.apple}" target="_blank">${I.apple}</a>
+                    <a class="btn" href="${a.links.bandcamp}" target="_blank">${I.bandcamp}</a>
+                    <a class="btn" href="${a.links.youtube}" target="_blank">${I.youtube}</a>
+                  </div>
+                </div>
+                <div class="ci-tracks">
+                  ${a.tracks.map(t => {
+                    const on = s.playing && s.trackKey === `${a.id}::${t.number}`;
+                    return `
+                      <div class="ctr ${t.number === tr.number ? 'active' : ''}" data-n="${t.number}">
+                        <button class="cp ${on ? 'playing' : ''}">${on ? I.pause : I.play}</button>
+                        <span style="flex:1;font-size:13.5px;">${String(t.number).padStart(2,'0')}. ${escapeHtml(t.title)}</span>
+                        <small style="font-family:var(--mono);font-size:10px;color:var(--muted);">${t.duration || ''}</small>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+                <div class="ci-lyr">
+                  <small>TRACK ${String(tr.number).padStart(2,'0')} / ${a.trackCount}</small>
+                  <h4>${escapeHtml(tr.title)}</h4>
+                  ${tr.lyrics ? `<pre>${escapeHtml(tr.lyrics)}</pre>` : `<p style="color:var(--muted);">Lyrics archive coming soon. Press play to preview.</p>`}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.ix-row').forEach(row => {
+        row.onmouseenter = () => { floatImg.src = row.dataset.cover; floatArt.classList.add('show'); };
+        row.onmouseleave = () => floatArt.classList.remove('show');
+        row.onclick = () => {
+          floatArt.classList.remove('show');
+          openId = row.dataset.id === openId ? null : row.dataset.id;
+          openTr = openId === 'whiskey-lullabies' ? 2 : (openId === 'rain' ? 4 : 1);
+          renderIndex(window.TEO_AUDIO.getState());
+        };
+      });
+      document.querySelectorAll('.ctr').forEach(r => r.onclick = e => {
+        const a = albums.find(x => x.id === openId);
+        openTr = Number(r.dataset.n);
+        if (e.target.closest('.cp')) {
+          const t = a.tracks.find(x => x.number === openTr);
+          window.TEO_AUDIO.toggle({ key: `${a.id}::${t.number}`, url: t.previewUrl, albumTitle: a.title, trackTitle: t.title, cover: COVERS[a.id] });
+        }
+        renderIndex(window.TEO_AUDIO.getState());
+      });
+    }
+
+    // YouTube Curtain
+    const ytBg = document.getElementById('yt-bg');
+    ytBg.style.backgroundImage = `url('${videos[0].thumb}')`;
+    document.getElementById('yt-rows').innerHTML = videos.map((v, i) => `
+      <a class="yt-row" href="${v.url}" target="_blank" data-bg="${v.thumb}">
+        <strong>0${i+1} · ${escapeHtml(v.title)}</strong>
+        <span>${escapeHtml(v.duration)} ↗</span>
+      </a>
+    `).join('');
+    document.querySelectorAll('.yt-row').forEach(r => r.onmouseenter = () => ytBg.style.backgroundImage = `url('${r.dataset.bg}')`);
+
+    // Store
+    document.getElementById('ed-grid').innerHTML = storeItems.map(it => `
+      <a class="ed" href="${links.personalStore}" target="_blank">
+        <img src="${it.image}" alt="${escapeHtml(it.title)}" />
+        <div class="ed-b"><div><small>${escapeHtml(it.badge.split('·')[0])}</small><h3>${escapeHtml(it.title)}</h3></div><strong>${it.price}</strong></div>
+      </a>
+    `).join('');
+
+    // Expanding Mural
+    let mIdx = 0;
+    function renderMural() {
+      document.getElementById('mural').innerHTML = bios.map((b, i) => `
+        <article class="panel ${i === mIdx ? 'active' : ''}" data-i="${i}">
+          <img src="${BIOS_IMG[b.id]}" alt="${escapeHtml(b.title)}" />
+          <div class="panel-t"><small>0${i+1}</small><h3>${escapeHtml(b.title)}</h3><blockquote>${escapeHtml(b.quote)}</blockquote></div>
+        </article>
+      `).join('');
+      document.querySelectorAll('.panel').forEach(p => p.onclick = () => { mIdx = Number(p.dataset.i); renderMural(); });
+    }
+
+    renderMural();
+    window.TEO_AUDIO.subscribe(renderIndex);
+  </script>
+</body>
+</html>

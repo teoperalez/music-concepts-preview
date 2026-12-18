@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Media &amp; News — Teo Peralez</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="shell.css" />
+<style>
+  /* 35mm Screening Booth */
+  .booth { display: grid; grid-template-columns: 1.45fr 0.55fr; gap: 22px; margin-bottom: 62px; }
+  .screen {
+    position: relative; min-height: 440px; border-radius: 14px; overflow: hidden; border: 1px solid var(--brass-dim);
+    display: flex; align-items: flex-end; text-decoration: none; color: var(--cream);
+  }
+  .screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.85s; }
+  .screen:hover img { transform: scale(1.05); }
+  .screen::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(7,5,4,0.94) 8%, rgba(7,5,4,0.14) 64%); }
+  .tally {
+    position: absolute; top: 18px; left: 18px; z-index: 3; font-family: var(--mono); font-size: 10px; letter-spacing: 0.16em;
+    padding: 5px 11px; border-radius: 999px; background: rgba(7,5,4,0.75); border: 1px solid var(--hair);
+    display: inline-flex; align-items: center; gap: 7px;
+  }
+  .tally::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #e63946; box-shadow: 0 0 10px #e63946; }
+  .screen-foot { position: relative; z-index: 3; padding: 28px; width: 100%; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+  .screen-foot h2 { font-family: var(--serif); font-size: clamp(30px, 3.6vw, 46px); font-weight: 400; line-height: 1; }
+  .reels { display: flex; flex-direction: column; border-top: 1px solid var(--hair); }
+  .reel {
+    flex: 1; padding: 16px; border: none; border-bottom: 1px solid var(--hair); background: none;
+    text-align: left; color: var(--cream); cursor: pointer; transition: all 0.25s;
+  }
+  .reel:hover, .reel.active { background: var(--brass-soft); padding-left: 22px; border-left: 2px solid var(--brass); }
+  .reel small { font-family: var(--mono); font-size: 9.5px; color: var(--brass); letter-spacing: 0.14em; display: block; text-transform: uppercase; }
+  .reel strong { font-family: var(--serif); font-size: 24px; font-weight: 400; }
+
+  /* Live News & Dispatches Feed */
+  .news-head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--hair); padding-bottom: 14px; margin-bottom: 24px; flex-wrap: wrap; gap: 14px; }
+  .news-head h2 { font-family: var(--serif); font-size: clamp(36px, 4.4vw, 56px); font-weight: 400; }
+  .news-head h2 em { font-style: italic; color: var(--brass); }
+  .n-pills { display: flex; gap: 7px; flex-wrap: wrap; }
+  .np { padding: 6px 13px; border-radius: 999px; border: 1px solid var(--hair); background: var(--elev); color: var(--muted); font-family: var(--mono); font-size: 10px; text-transform: uppercase; cursor: pointer; }
+  .np.active, .np:hover { background: var(--brass); color: #120b06; border-color: var(--brass); font-weight: 600; }
+
+  .news-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-bottom: 62px; }
+  .n-card {
+    background: var(--elev); border: 1px solid var(--hair); border-radius: 14px; padding: 22px;
+    text-decoration: none; color: var(--cream); display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+    transition: border-color 0.25s, transform 0.25s;
+  }
+  .n-card:hover { border-color: var(--brass); transform: translateY(-4px); }
+  .n-card small { font-family: var(--mono); font-size: 10px; color: var(--brass); letter-spacing: 0.14em; text-transform: uppercase; }
+  .n-card h3 { font-family: var(--serif); font-size: 28px; font-weight: 400; line-height: 1.08; }
+
+  /* 8-Scene Widescreen Hero Press Gallery */
+  .hero-gal { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .hg { position: relative; aspect-ratio: 16/9; border-radius: 12px; overflow: hidden; border: 1px solid var(--hair); }
+  .hg img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.7s; }
+  .hg:hover img { transform: scale(1.04); }
+  .hg span {
+    position: absolute; left: 12px; bottom: 12px; background: rgba(7,5,4,0.8); backdrop-filter: blur(8px);
+    padding: 5px 11px; border-radius: 999px; border: 1px solid var(--brass-dim);
+    font-family: var(--mono); font-size: 10px; color: var(--brass); letter-spacing: 0.12em; text-transform: uppercase;
+  }
+
+  @media (max-width: 960px) { .booth { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) { .news-list, .hero-gal { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+  <main class="page-wrap">
+    <div class="page-top">
+      <div><small>35mm YouTube Booth · Dispatches · Stills</small><h1>Media &amp; <em>News</em></h1></div>
+      <a class="btn gold" href="https://www.youtube.com/channel/UCLq1g80Ezafjci5aizWg69w" target="_blank">YouTube Channel ↗</a>
+    </div>
+
+    <section class="booth" id="booth"></section>
+
+    <div class="news-head">
+      <h2>Recent <em>News &amp; Announcements</em></h2>
+      <div class="n-pills">
+        <button class="np active" data-k="all">All</button>
+        <button class="np" data-k="livestream">Livestreams</button>
+        <button class="np" data-k="release">Releases</button>
+        <button class="np" data-k="press">Press &amp; Radio</button>
+      </div>
+    </div>
+    <section class="news-list" id="news-list"></section>
+
+    <div class="news-head">
+      <h2>Widescreen <em>Hero Stills</em></h2>
+      <small style="font-family:var(--mono);font-size:10px;color:var(--brass);">8 GENERATED HERO OPTIONS (2 PER SCENE)</small>
+    </div>
+    <section class="hero-gal" id="hero-gal"></section>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="shell.js"></script>
+  <script>
+    window.initShell('media');
+    const videos = window.TEO_CATALOG.videos;
+    const I = window.TP_ICONS;
+
+    let vIdx = 0;
+    function renderBooth() {
+      const v = videos[vIdx];
+      document.getElementById('booth').innerHTML = `
+        <a class="screen" href="${v.url}" target="_blank">
+          <img src="${v.thumb}" alt="${esc(v.title)}" />
+          <span class="tally">${esc(v.tag)} · ${esc(v.duration)}</span>
+          <div class="screen-foot"><h2>${esc(v.title)}</h2><span class="btn gold">${I.youtube} Watch on YouTube ↗</span></div>
+        </a>
+        <div class="reels">${videos.map((x, i) => `
+          <button class="reel ${i === vIdx ? 'active' : ''}" data-i="${i}"><small>0${i+1} · ${esc(x.tag)}</small><strong>${esc(x.title)}</strong></button>
+        `).join('')}</div>
+      `;
+      document.querySelectorAll('.reel').forEach(b => b.onclick = () => { vIdx = Number(b.dataset.i); renderBooth(); });
+    }
+
+    let kind = 'all';
+    function renderNews() {
+      const items = kind === 'all' ? window.TP_NEWS : window.TP_NEWS.filter(n => n.kind === kind);
+      document.getElementById('news-list').innerHTML = items.map(n => `
+        <a class="n-card" href="${n.href}">
+          <div><small>${esc(n.tag)} · ${esc(n.date)}</small><h3>${esc(n.title)}</h3></div>
+          <span style="font-family:var(--mono);font-size:10.5px;color:var(--brass);">OPEN &rarr;</span>
+        </a>
+      `).join('');
+    }
+    document.querySelectorAll('.np').forEach(b => b.onclick = () => {
+      kind = b.dataset.k; document.querySelectorAll('.np').forEach(x => x.classList.toggle('active', x === b)); renderNews();
+    });
+
+    const stills = [
+      ['Unified A · Backstage Vanity', 'assets/hero_h6.jpg'],
+      ['Unified B · 4 AM Closing Bar', 'assets/hero_unified_2_closing_time.jpg'],
+      ['Latin Roots A · Candlelit Cantina', 'assets/hero_latin_1_cantina.jpg'],
+      ['Latin Roots B · Backroom Still Life', 'assets/hero_latin_2_backroom_still.jpg'],
+      ['Colorado Blues A · Rainy Fort Collins Booth', 'assets/hero_colorado_1_tavern_rain.jpg'],
+      ['Colorado Blues B · Mountain Porch Amp', 'assets/hero_colorado_2_porch_still.jpg'],
+      ['Nebraska Soul A · 3 AM Diner Booth', 'assets/hero_nebraska_1_diner.jpg'],
+      ['Nebraska Soul B · Dusk Prairie Porch', 'assets/hero_nebraska_2_porch_storm.jpg'],
+    ];
+    document.getElementById('hero-gal').innerHTML = stills.map(([lbl, src]) => `
+      <div class="hg"><img src="${src}" alt="${esc(lbl)}" /><span>${esc(lbl)}</span></div>
+    `).join('');
+
+    renderBooth();
+    renderNews();
+  </script>
+</body>
+</html>

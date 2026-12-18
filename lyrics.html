@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Lyrics Vault — Teo Peralez</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="shell.css" />
+<style>
+  .search-bar {
+    display: flex; gap: 12px; align-items: center; margin-bottom: 20px; flex-wrap: wrap;
+  }
+  .search-in {
+    flex: 1; min-width: 240px; padding: 13px 18px; border-radius: 999px;
+    border: 1px solid var(--brass-dim); background: var(--elev); color: var(--cream);
+    font-family: var(--sans); font-size: 15px; outline: none;
+  }
+  .search-in:focus { border-color: var(--brass); box-shadow: 0 0 24px rgba(220,163,84,0.18); }
+  .alb-chips { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 22px; }
+  .ac {
+    flex: 0 0 auto; padding: 6px 13px; border-radius: 999px; border: 1px solid var(--hair);
+    background: var(--elev); color: var(--muted); font-family: var(--mono); font-size: 10px; text-transform: uppercase; cursor: pointer;
+  }
+  .ac.active, .ac:hover { background: var(--brass); color: #120b06; border-color: var(--brass); font-weight: 600; }
+
+  .vault { display: grid; grid-template-columns: 0.85fr 1.15fr; border: 1px solid var(--hair); border-radius: 16px; overflow: hidden; background: var(--elev); min-height: 580px; }
+  .song-list { border-right: 1px solid var(--hair); max-height: 680px; overflow-y: auto; }
+  .s-row { padding: 14px 18px; border-bottom: 1px solid rgba(244,236,222,0.06); cursor: pointer; transition: background 0.18s; }
+  .s-row:hover { background: rgba(255,255,255,0.03); }
+  .s-row.active { background: var(--brass-soft); border-left: 3px solid var(--brass); }
+  .s-row strong { display: block; font-size: 15px; }
+  .s-row small { font-family: var(--mono); font-size: 10px; color: var(--brass); }
+  .s-snip { font-family: var(--body); font-style: italic; font-size: 15px; color: var(--muted); margin-top: 4px; }
+  mark { background: rgba(220,163,84,0.3); color: var(--cream); padding: 0 3px; border-radius: 3px; }
+
+  .reader { padding: 38px 46px; max-height: 680px; overflow-y: auto; background: radial-gradient(circle at 85% 10%, rgba(220,163,84,0.07), transparent 55%), #0c0907; }
+  .reader-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 24px; border-bottom: 1px solid var(--hair); padding-bottom: 18px; flex-wrap: wrap; }
+  .reader-top h2 { font-family: var(--serif); font-size: clamp(36px, 4vw, 52px); font-weight: 400; font-style: italic; line-height: 1; }
+  .reader-top small { font-family: var(--mono); font-size: 10px; color: var(--brass); letter-spacing: 0.16em; text-transform: uppercase; }
+  .reader-body { font-family: var(--body); font-size: 22px; line-height: 1.8; white-space: pre-line; color: #ece2d2; }
+
+  @media (max-width: 900px) {
+    .vault { grid-template-columns: 1fr; }
+    .song-list { border-right: none; border-bottom: 1px solid var(--hair); max-height: 270px; }
+    .reader { padding: 24px 18px; }
+  }
+</style>
+</head>
+<body>
+  <main class="page-wrap">
+    <div class="page-top">
+      <div><small>Full-Catalog Search</small><h1>The <em>Lyrics</em></h1></div>
+      <small id="count-lbl"></small>
+    </div>
+
+    <div class="search-bar">
+      <input class="search-in" id="q" type="search" placeholder="Search any song title or lyric line (e.g. 'whiskey', 'hostess', 'Maria', 'Mercy')..." />
+    </div>
+    <div class="alb-chips" id="alb-chips"></div>
+
+    <section class="vault">
+      <div class="song-list" id="song-list"></div>
+      <article class="reader" id="reader"></article>
+    </section>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="shell.js"></script>
+  <script>
+    window.initShell('lyrics');
+    const albums = window.TEO_CATALOG.albums;
+    const I = window.TP_ICONS;
+
+    const allSongs = [];
+    for (const a of albums) {
+      for (const t of a.tracks) {
+        allSongs.push({ key: `${a.id}::${t.number}`, alb: a, tr: t });
+      }
+    }
+
+    const params = new URLSearchParams(location.search);
+    let albFilter = params.get('album') || 'all';
+    let query = '';
+    let selectedKey = (allSongs.find(s => s.alb.id === albFilter && s.tr.lyrics) || allSongs.find(s => s.alb.id === 'whiskey-lullabies' && s.tr.number === 13)).key;
+
+    function renderChips() {
+      document.getElementById('alb-chips').innerHTML =
+        `<button class="ac ${albFilter === 'all' ? 'active' : ''}" data-a="all">All Albums</button>` +
+        albums.map(a => `<button class="ac ${albFilter === a.id ? 'active' : ''}" data-a="${a.id}">${esc(a.title)}</button>`).join('');
+      document.querySelectorAll('.ac').forEach(b => b.onclick = () => {
+        albFilter = b.dataset.a; renderChips(); renderList();
+      });
+    }
+
+    function hi(text, q) {
+      if (!q) return esc(text);
+      const re = new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'ig');
+      return esc(text).replace(re, '<mark>$1</mark>');
+    }
+
+    function renderList() {
+      const ql = query.trim().toLowerCase();
+      const filtered = allSongs.filter(s => {
+        if (albFilter !== 'all' && s.alb.id !== albFilter) return false;
+        if (!ql) return true;
+        return s.tr.title.toLowerCase().includes(ql) || s.alb.title.toLowerCase().includes(ql) || (s.tr.lyrics || '').toLowerCase().includes(ql);
+      });
+      document.getElementById('count-lbl').textContent = `${filtered.length} TRACKS MATCHED`;
+
+      if (filtered.length && !filtered.some(x => x.key === selectedKey)) selectedKey = filtered[0].key;
+
+      document.getElementById('song-list').innerHTML = filtered.map(s => {
+        let snip = '';
+        if (ql && s.tr.lyrics) {
+          const line = s.tr.lyrics.split('\n').find(l => l.toLowerCase().includes(ql));
+          if (line) snip = `<div class="s-snip">“…${hi(line, query.trim())}…”</div>`;
+        }
+        return `
+          <div class="s-row ${s.key === selectedKey ? 'active' : ''}" data-k="${s.key}">
+            <strong>${hi(s.tr.title, query.trim())}</strong>
+            <small>${esc(s.alb.title)} (${s.alb.year}) ${s.tr.lyrics ? '· FULL LYRICS' : '· PREVIEW'}</small>
+            ${snip}
+          </div>
+        `;
+      }).join('') || `<div style="padding:28px;color:var(--muted);">No matching lyrics found.</div>`;
+
+      document.querySelectorAll('.s-row').forEach(r => r.onclick = () => {
+        selectedKey = r.dataset.k; renderList(); renderReader();
+      });
+      renderReader();
+    }
+
+    function renderReader() {
+      const s = allSongs.find(x => x.key === selectedKey) || allSongs[0];
+      document.getElementById('reader').innerHTML = `
+        <div class="reader-top">
+          <div>
+            <small>${esc(s.alb.title)} · TRACK ${s.tr.number} OF ${s.alb.trackCount}</small>
+            <h2>${esc(s.tr.title)}</h2>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn gold" id="play-sync-btn">${I.play} Play + Live Synced Lyrics</button>
+            ${s.tr.lyrics ? `<button class="btn" id="copy-btn">Copy Lyrics</button>` : ''}
+          </div>
+        </div>
+        ${s.tr.lyrics
+          ? `<div class="reader-body">${hi(s.tr.lyrics, query.trim())}</div>`
+          : `<div style="font-family:var(--body);font-size:22px;color:var(--muted);">Lyrics for <em>${esc(s.tr.title)}</em> are being added from Teo’s archive notebooks.</div>`
+        }
+      `;
+      document.getElementById('play-sync-btn').onclick = () => window.TP_PLAYER.playTrack(s.alb.id, s.tr.number, true);
+      const cp = document.getElementById('copy-btn');
+      if (cp) cp.onclick = () => {
+        navigator.clipboard?.writeText(`${s.tr.title} — Teo Peralez\n\n${s.tr.lyrics}`);
+        cp.textContent = 'Copied ✓';
+      };
+    }
+
+    document.getElementById('q').oninput = e => { query = e.target.value; renderList(); };
+    renderChips();
+    renderList();
+  </script>
+</body>
+</html>

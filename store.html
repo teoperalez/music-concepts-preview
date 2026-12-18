@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Shop &amp; Stream (Store Concept A) — Teo Peralez</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="shell.css" />
+<style>
+  .concept-switch {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    padding: 10px 14px; border-radius: 12px; background: var(--elev); border: 1px solid var(--brass-dim); margin-bottom: 28px;
+  }
+  .concept-switch span { font-family: var(--mono); font-size: 10px; color: var(--brass); letter-spacing: 0.14em; text-transform: uppercase; margin-right: 6px; }
+  .cs-tab { padding: 6px 13px; border-radius: 999px; font-family: var(--mono); font-size: 10.5px; text-decoration: none; color: var(--muted); border: 1px solid var(--hair); }
+  .cs-tab.active, .cs-tab:hover { background: var(--brass); color: #120b06; border-color: var(--brass); font-weight: 600; }
+
+  /* Featured Vinyl Hero Drop */
+  .drop {
+    display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 34px; align-items: center;
+    background: linear-gradient(135deg, #17110d, #0d0907); border: 1px solid var(--brass-dim);
+    border-radius: 18px; overflow: hidden; margin-bottom: 42px;
+  }
+  .drop img { width: 100%; height: 100%; min-height: 360px; object-fit: cover; display: block; }
+  .drop-copy { padding: 34px 36px 34px 4px; }
+  .drop-copy small { font-family: var(--mono); font-size: 10px; color: var(--brass); letter-spacing: 0.18em; text-transform: uppercase; }
+  .drop-copy h2 { font-family: var(--serif); font-size: clamp(38px, 4.2vw, 56px); font-weight: 400; line-height: 0.96; margin: 8px 0 12px; }
+  .drop-price { font-family: var(--serif); font-style: italic; font-size: 38px; color: var(--brass); margin-bottom: 18px; }
+  .opt-row { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 16px; }
+  .opt { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--hair); background: none; color: var(--cream); font-family: var(--mono); font-size: 10px; cursor: pointer; }
+  .opt.active { border-color: var(--brass); background: var(--brass-soft); color: var(--brass); }
+
+  /* Filter & Boutique Grid */
+  .f-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; }
+  .f-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .fp { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--hair); background: var(--elev); color: var(--muted); font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; cursor: pointer; }
+  .fp.active, .fp:hover { background: var(--brass); color: #120b06; border-color: var(--brass); font-weight: 600; }
+
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; margin-bottom: 58px; }
+  .prod {
+    background: var(--elev); border: 1px solid var(--hair); border-radius: 14px; overflow: hidden;
+    display: flex; flex-direction: column; transition: transform 0.3s, border-color 0.3s;
+  }
+  .prod:hover { transform: translateY(-5px); border-color: var(--brass-dim); }
+  .prod-img { position: relative; aspect-ratio: 4/3; overflow: hidden; background: #0c0907; }
+  .prod-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.7s; }
+  .prod:hover .prod-img img { transform: scale(1.05); }
+  .prod-play {
+    position: absolute; bottom: 10px; right: 10px; width: 34px; height: 34px; border-radius: 50%;
+    border: 1px solid var(--brass); background: rgba(7,5,4,0.82); color: var(--brass);
+    display: grid; place-items: center; cursor: pointer;
+  }
+  .prod-body { padding: 18px; display: flex; flex-direction: column; flex: 1; gap: 10px; }
+  .prod-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .prod-top small { font-family: var(--mono); font-size: 9.5px; color: var(--brass); text-transform: uppercase; letter-spacing: 0.1em; }
+  .prod-top strong { font-family: var(--serif); font-style: italic; font-size: 28px; font-weight: 400; }
+  .prod-body h3 { font-family: var(--serif); font-size: 26px; font-weight: 400; line-height: 1.06; }
+  .prod-foot { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
+  .mini-opts { display: flex; flex-wrap: wrap; gap: 5px; }
+  .mopt { padding: 4px 9px; border-radius: 6px; border: 1px solid var(--hair); background: none; color: var(--muted); font-family: var(--mono); font-size: 9.5px; cursor: pointer; }
+  .mopt.active { border-color: var(--brass); color: var(--brass); background: var(--brass-soft); }
+
+  /* Stream & Buy Elsewhere Strip (Always Secondary to My Direct Store) */
+  .elsewhere {
+    border-top: 1px solid var(--hair); padding-top: 34px;
+    display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap;
+  }
+  .elsewhere h2 { font-family: var(--serif); font-size: 36px; font-weight: 400; }
+  .elsewhere h2 em { font-style: italic; color: var(--brass); }
+  .ext-links { display: flex; flex-wrap: wrap; gap: 9px; }
+
+  @media (max-width: 1000px) {
+    .drop { grid-template-columns: 1fr; }
+    .drop-copy { padding: 24px; }
+    .grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+  <main class="page-wrap">
+    <div class="concept-switch">
+      <span>3 Original Store Concepts:</span>
+      <a class="cs-tab active" href="store.html">Concept A · Backstage Boutique</a>
+      <a class="cs-tab" href="store-2.html">Concept B · Listening Counter</a>
+      <a class="cs-tab" href="store-3.html">Concept C · Print Atelier</a>
+    </div>
+
+    <div class="page-top">
+      <div><small>Direct From Teo · Store Concept A</small><h1>Shop &amp; <em>Stream</em></h1></div>
+      <a class="btn" href="#elsewhere">Stream Elsewhere &darr;</a>
+    </div>
+
+    <section class="drop" id="drop"></section>
+
+    <div class="f-bar">
+      <div class="f-pills">
+        <button class="fp active" data-c="all">All Direct</button>
+        <button class="fp" data-c="digital">Digital FLAC</button>
+        <button class="fp" data-c="physical">Vinyl &amp; CDs</button>
+        <button class="fp" data-c="apparel">Apparel &amp; Prints</button>
+      </div>
+      <small style="font-family:var(--mono);font-size:10px;color:var(--muted);">DIGITAL LINKS EMAILED INSTANTLY · PHYSICAL SHIPS ON DEMAND</small>
+    </div>
+
+    <section class="grid" id="grid"></section>
+
+    <section class="elsewhere" id="elsewhere">
+      <div>
+        <small style="font-family:var(--mono);font-size:10px;color:var(--brass);letter-spacing:0.16em;">ALSO AVAILABLE ON</small>
+        <h2>Stream &amp; <em>Buy Elsewhere</em></h2>
+      </div>
+      <div class="ext-links" id="ext-links"></div>
+    </section>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="shell.js"></script>
+  <script>
+    window.initShell('store');
+    const P = window.TP_PRODUCTS;
+    const I = window.TP_ICONS;
+    const L = window.TEO_CATALOG.links;
+
+    // Featured drop (Whiskey Vinyl)
+    const feat = P[0];
+    let featVar = feat.variants[0];
+    function renderDrop() {
+      document.getElementById('drop').innerHTML = `
+        <img src="${feat.image}" alt="${esc(feat.title)}" />
+        <div class="drop-copy">
+          <small>FEATURED DIRECT EDITION · ${esc(feat.badge)}</small>
+          <h2>${esc(feat.title)}</h2>
+          <div class="drop-price">$${feat.price}</div>
+          <div class="opt-row">${feat.variants.map(v => `<button class="opt ${v === featVar ? 'active' : ''}" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <button class="btn gold" id="drop-add">${I.bag} Add to Bag — $${feat.price}</button>
+            <button class="btn" id="drop-play">${I.play} Preview Track</button>
+          </div>
+          <p style="font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:16px;">${esc(feat.fulfillment)}</p>
+        </div>
+      `;
+      document.querySelectorAll('.opt').forEach(b => b.onclick = () => { featVar = b.dataset.v; renderDrop(); });
+      document.getElementById('drop-add').onclick = () => window.TP_CART.add({ ...feat, variant: featVar });
+      document.getElementById('drop-play').onclick = () => window.TP_PLAYER.playTrack(feat.albumId, feat.trackNum, false);
+    }
+
+    let cat = 'all';
+    const selState = {};
+    function renderGrid() {
+      const list = cat === 'all' ? P : P.filter(x => x.category === cat);
+      document.getElementById('grid').innerHTML = list.map(it => {
+        if (!selState[it.id]) selState[it.id] = { variant: it.variants[0] || '', size: it.sizes[2] || it.sizes[0] || '' };
+        const st = selState[it.id];
+        return `
+          <article class="prod">
+            <div class="prod-img">
+              <img src="${it.image}" alt="${esc(it.title)}" />
+              <button class="prod-play" data-play="${it.id}" title="Play audio preview">${I.play}</button>
+            </div>
+            <div class="prod-body">
+              <div class="prod-top"><small>${esc(it.badge)}</small><strong>$${it.price}</strong></div>
+              <h3>${esc(it.title)}</h3>
+              <div class="prod-foot">
+                ${it.variants.length > 1 ? `<div class="mini-opts">${it.variants.map(v => `<button class="mopt ${st.variant === v ? 'active' : ''}" data-id="${it.id}" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div>` : ''}
+                ${it.sizes.length ? `<div class="mini-opts">${it.sizes.map(sz => `<button class="mopt ${st.size === sz ? 'active' : ''}" data-id="${it.id}" data-s="${sz}">${sz}</button>`).join('')}</div>` : ''}
+                <button class="btn gold" data-add="${it.id}" style="width:100%;margin-top:4px;">${I.bag} Add to Bag</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { selState[b.dataset.id].variant = b.dataset.v; renderGrid(); });
+      document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { selState[b.dataset.id].size = b.dataset.s; renderGrid(); });
+      document.querySelectorAll('[data-play]').forEach(b => b.onclick = () => {
+        const it = P.find(x => x.id === b.dataset.play);
+        window.TP_PLAYER.playTrack(it.albumId, it.trackNum, false);
+      });
+      document.querySelectorAll('[data-add]').forEach(b => b.onclick = () => {
+        const it = P.find(x => x.id === b.dataset.add);
+        window.TP_CART.add({ ...it, ...selState[it.id] });
+      });
+    }
+
+    document.querySelectorAll('.fp').forEach(b => b.onclick = () => {
+      cat = b.dataset.c; document.querySelectorAll('.fp').forEach(x => x.classList.toggle('active', x === b)); renderGrid();
+    });
+
+    document.getElementById('ext-links').innerHTML = `
+      <a class="btn" href="${L.spotifyArtist}" target="_blank">${I.spotify} Spotify</a>
+      <a class="btn" href="${L.appleArtist}" target="_blank">${I.apple} Apple Music</a>
+      <a class="btn" href="${L.youtubeMusic}" target="_blank">${I.youtube} YouTube Music</a>
+      <a class="btn" href="${L.bandcamp}" target="_blank">${I.bandcamp} Bandcamp</a>
+      <a class="btn" href="${L.personalStore}" target="_blank">Zazzle Archive ↗</a>
+    `;
+
+    renderDrop();
+    renderGrid();
+  </script>
+</body>
+</html>

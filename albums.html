@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Albums (3D Picker) — Teo Peralez</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="shell.css" />
+<style>
+  .root-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .rp {
+    padding: 7px 14px; border-radius: 999px; border: 1px solid var(--hair); background: var(--elev);
+    color: var(--muted); font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer;
+  }
+  .rp.active, .rp:hover { background: var(--brass); color: #120b06; border-color: var(--brass); font-weight: 600; }
+
+  /* 3D Perspective Cover-Flow Picker in Warm Backstage Espresso & Brass */
+  .flow-stage {
+    position: relative; height: 390px; perspective: 1300px;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; margin-bottom: 10px;
+    background: radial-gradient(ellipse 60% 55% at 50% 45%, rgba(220,163,84,0.12), transparent 65%);
+  }
+  .cf {
+    position: absolute; width: 295px; height: 295px; border: none; background: none; padding: 0; cursor: pointer;
+    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s;
+    transform-style: preserve-3d;
+  }
+  .cf img {
+    width: 100%; height: 100%; object-fit: cover; border-radius: 8px; display: block;
+    box-shadow: 0 28px 64px rgba(0,0,0,0.88);
+    -webkit-box-reflect: below 8px linear-gradient(transparent 62%, rgba(0,0,0,0.34));
+  }
+  .cf.center img { border: 2px solid var(--brass); box-shadow: 0 0 46px rgba(220,163,84,0.34), 0 28px 64px rgba(0,0,0,0.92); }
+  .flow-nav { display: flex; justify-content: center; align-items: center; gap: 16px; margin-bottom: 36px; }
+  .flow-title { font-family: var(--serif); font-size: clamp(28px, 3.4vw, 40px); min-width: 240px; text-align: center; line-height: 1; }
+
+  /* Album Desk Below 3D Picker */
+  .alb-desk {
+    display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 28px;
+    background: var(--elev); border: 1px solid var(--hair); border-radius: 16px; padding: 28px;
+  }
+  .alb-desk > * { min-width: 0; }
+  .desk-meta small { font-family: var(--mono); font-size: 10.5px; color: var(--brass); letter-spacing: 0.16em; text-transform: uppercase; }
+  .desk-meta h2 { font-family: var(--serif); font-size: clamp(38px, 4.2vw, 56px); font-weight: 400; line-height: 0.95; margin: 6px 0 12px; }
+  .desk-quote { font-family: var(--body); font-style: italic; font-size: 22px; color: #e2d5c1; border-left: 2px solid var(--brass); padding-left: 14px; margin-bottom: 20px; }
+  .desk-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .price-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+  .p-box {
+    border: 1px solid var(--hair); border-radius: 10px; padding: 12px 10px; text-align: center;
+    background: rgba(255,255,255,0.02); cursor: pointer; transition: border-color 0.2s; color: var(--cream);
+  }
+  .p-box:hover { border-color: var(--brass); }
+  .p-box small { display: block; font-family: var(--mono); font-size: 9.5px; color: var(--muted); text-transform: uppercase; }
+  .p-box strong { font-family: var(--serif); font-size: 26px; color: var(--brass); }
+
+  .tr-list { max-height: 460px; overflow-y: auto; border-left: 1px solid var(--hair); padding-left: 22px; }
+  .tr-row {
+    display: flex; align-items: center; gap: 11px; padding: 10px 10px; border-bottom: 1px solid rgba(244,236,222,0.06);
+    cursor: pointer; border-radius: 8px; transition: background 0.2s;
+  }
+  .tr-row:hover { background: rgba(255,255,255,0.04); }
+  .tr-row.playing { background: var(--brass-soft); }
+  .tr-p {
+    width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--brass-dim); background: none;
+    color: var(--brass); display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
+  }
+  .tr-p.on, .tr-p:hover { background: var(--brass); color: #120b06; }
+
+  @media (max-width: 960px) {
+    .alb-desk { grid-template-columns: 1fr; }
+    .tr-list { border-left: none; border-top: 1px solid var(--hair); padding-left: 0; padding-top: 16px; }
+  }
+  @media (max-width: 640px) {
+    .flow-stage { height: 270px; }
+    .cf { width: 205px; height: 205px; }
+    .alb-desk { padding: 18px 14px; }
+  }
+</style>
+</head>
+<body>
+  <main class="page-wrap">
+    <div class="page-top">
+      <div>
+        <small>3D Perspective Picker</small>
+        <h1>The <em>Albums</em></h1>
+      </div>
+      <div class="root-pills" id="root-pills">
+        <button class="rp active" data-r="all">All 8</button>
+        <button class="rp" data-r="latin">Latin Roots</button>
+        <button class="rp" data-r="colorado">Colorado Blues</button>
+        <button class="rp" data-r="nebraska">Nebraska Soul</button>
+      </div>
+    </div>
+
+    <div class="flow-stage" id="flow-stage"></div>
+    <div class="flow-nav">
+      <button class="btn" id="prev-btn">&larr;</button>
+      <div class="flow-title" id="flow-title"></div>
+      <button class="btn" id="next-btn">&rarr;</button>
+    </div>
+
+    <section class="alb-desk">
+      <div class="desk-meta" id="desk-meta"></div>
+      <div class="tr-list" id="tr-list"></div>
+    </section>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="shell.js"></script>
+  <script>
+    window.initShell('albums');
+    const albums = window.TEO_CATALOG.albums;
+    const I = window.TP_ICONS;
+
+    const params = new URLSearchParams(location.search);
+    const reqId = params.get('album');
+    let curIdx = Math.max(0, albums.findIndex(a => a.id === reqId));
+    if (reqId === null) curIdx = 0;
+
+    const stage = document.getElementById('flow-stage');
+    stage.innerHTML = albums.map((a, i) => `<button class="cf" data-i="${i}"><img src="${window.TP_COVERS[a.id]}" alt="${esc(a.title)}" /></button>`).join('');
+    const cfEls = Array.from(stage.children);
+    cfEls.forEach(el => el.onclick = () => select(Number(el.dataset.i)));
+
+    // Touch swipe support for mobile 3D picker!
+    let startX = 0;
+    stage.addEventListener('touchstart', e => startX = e.touches[0].clientX, { passive: true });
+    stage.addEventListener('touchend', e => {
+      const dx = e.changedTouches[0].clientX - startX;
+      if (Math.abs(dx) > 36) select(curIdx + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+
+    function select(idx) {
+      curIdx = (idx + albums.length) % albums.length;
+      layout();
+      renderDesk(lastPlayerState);
+    }
+
+    function layout() {
+      const step = innerWidth < 640 ? 118 : 190;
+      cfEls.forEach((el, i) => {
+        let d = i - curIdx;
+        if (d > albums.length / 2) d -= albums.length;
+        if (d < -albums.length / 2) d += albums.length;
+        const abs = Math.abs(d);
+        el.classList.toggle('center', d === 0);
+        el.style.transform = `translate3d(${d * step}px, 0, ${d === 0 ? 110 : -abs * 110}px) rotateY(${d === 0 ? 0 : (d < 0 ? 38 : -38)}deg) scale(${d === 0 ? 1 : Math.max(0.62, 0.86 - abs * 0.08)})`;
+        el.style.zIndex = 20 - abs;
+        el.style.opacity = abs > 3 ? 0 : Math.max(0.28, 1 - abs * 0.24);
+      });
+      document.getElementById('flow-title').textContent = `${albums[curIdx].title} · ${albums[curIdx].year}`;
+    }
+
+    let lastPlayerState = { playing: false, albumId: '', trackNum: 0 };
+    function renderDesk(s) {
+      const a = albums[curIdx];
+      document.getElementById('desk-meta').innerHTML = `
+        <small>${a.year} · ${a.format}</small>
+        <h2>${esc(a.title)}</h2>
+        <div class="desk-quote">${esc(a.pullQuote)}</div>
+        <div class="desk-actions">
+          <button class="btn gold" id="play-alb-btn">${I.play} Play + Live Lyrics</button>
+          <a class="btn" href="lyrics.html?album=${a.id}">${I.lyrics} Full Lyrics</a>
+          <a class="btn" href="${a.links.spotify}" target="_blank">${I.spotify} Spotify</a>
+          <a class="btn" href="${a.links.apple}" target="_blank">${I.apple} Apple</a>
+          <a class="btn" href="${a.links.bandcamp}" target="_blank">${I.bandcamp} Bandcamp</a>
+          <a class="btn" href="${a.links.youtube}" target="_blank">${I.youtube} YouTube</a>
+        </div>
+        <div class="price-bar">
+          <button class="p-box" data-buy="digital"><small>FLAC + MP3</small><strong>$${a.digitalPrice}</strong></button>
+          <button class="p-box" data-buy="cd"><small>Digipak CD</small><strong>$${a.cdPrice}</strong></button>
+          <button class="p-box" data-buy="vinyl"><small>180g Vinyl</small><strong>$${a.vinylPrice}</strong></button>
+        </div>
+      `;
+      document.getElementById('play-alb-btn').onclick = () => window.TP_PLAYER.playTrack(a.id, a.id === 'whiskey-lullabies' ? 13 : (a.id === 'rain' ? 4 : 1), true);
+      document.querySelectorAll('.p-box').forEach(b => b.onclick = () => {
+        const t = b.dataset.buy;
+        window.TP_CART.add({
+          id: `${t}-${a.id}`,
+          category: t === 'digital' ? 'digital' : 'physical',
+          title: `${a.title} — ${t === 'digital' ? 'FLAC/MP3 Digital' : (t === 'cd' ? 'Digipak CD' : '180g Vinyl LP')}`,
+          price: t === 'digital' ? a.digitalPrice : (t === 'cd' ? a.cdPrice : a.vinylPrice),
+          image: window.TP_COVERS[a.id],
+          variant: t.toUpperCase(),
+        });
+      });
+
+      document.getElementById('tr-list').innerHTML = a.tracks.map(t => {
+        const on = s.playing && s.albumId === a.id && s.trackNum === t.number;
+        return `
+          <div class="tr-row ${on ? 'playing' : ''}" data-n="${t.number}">
+            <button class="tr-p ${on ? 'on' : ''}">${on ? I.pause : I.play}</button>
+            <span style="flex:1;font-size:14px;">${String(t.number).padStart(2,'0')}. ${esc(t.title)}</span>
+            <small style="font-family:var(--mono);font-size:10px;color:var(--muted);">${t.duration || ''} ${t.lyrics ? '· LYRICS' : ''}</small>
+          </div>
+        `;
+      }).join('');
+      document.querySelectorAll('.tr-row').forEach(r => r.onclick = () => {
+        window.TP_PLAYER.playTrack(a.id, Number(r.dataset.n), false);
+      });
+    }
+
+    document.getElementById('prev-btn').onclick = () => select(curIdx - 1);
+    document.getElementById('next-btn').onclick = () => select(curIdx + 1);
+    window.addEventListener('resize', layout);
+    window.addEventListener('keydown', e => {
+      if (e.key === 'ArrowLeft') select(curIdx - 1);
+      if (e.key === 'ArrowRight') select(curIdx + 1);
+    });
+
+    document.querySelectorAll('.rp').forEach(btn => btn.onclick = () => {
+      document.querySelectorAll('.rp').forEach(x => x.classList.toggle('active', x === btn));
+      const root = btn.dataset.r;
+      if (root === 'all') select(0);
+      else if (root === 'latin') select(albums.findIndex(a => a.id === 'por-deseo'));
+      else if (root === 'colorado') select(albums.findIndex(a => a.id === 'rain'));
+      else if (root === 'nebraska') select(albums.findIndex(a => a.id === 'the-smell-of-burning-leaves'));
+    });
+
+    layout();
+    window.TP_PLAYER.subscribe(s => { lastPlayerState = s; renderDesk(s); });
+  </script>
+</body>
+</html>

@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>III · 4 AM in Rain — Teo Peralez</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=Space+Mono:wght@400;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #04060b; --accent: #ff2e4c; --teal: #38d6e0; --amber: #f0a43c;
+    --ink: #eef2f7; --muted: #8a97aa; --line: rgba(238,242,247,0.12);
+    --display: 'Syne', sans-serif; --serif: 'Instrument Serif', Georgia, serif; --mono: 'Space Mono', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; background: var(--bg); color: var(--ink); font-family: 'Inter', sans-serif; }
+  body { background: var(--bg); overflow-x: hidden; padding-bottom: 84px; }
+
+  /* Full-Screen Live Rain & Dynamic Neon Bokeh Canvas */
+  #rain-canvas { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0.72; }
+  main, header, footer { position: relative; z-index: 2; }
+
+  /* Floating Cinema Corner HUD */
+  .nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 60;
+    padding: 16px 32px; display: flex; justify-content: space-between; align-items: center;
+    background: linear-gradient(180deg, rgba(4,6,11,0.86), transparent);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #fff; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); transition: background 0.5s, box-shadow 0.5s; }
+  .brand strong { font-family: var(--display); font-size: 19px; letter-spacing: 0.08em; text-transform: uppercase; }
+  .nav-r { display: flex; align-items: center; gap: 8px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 7px; padding: 8px 15px; border-radius: 999px;
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase;
+    text-decoration: none; color: #fff; border: 1px solid var(--line); background: rgba(8,12,20,0.62); backdrop-filter: blur(14px);
+    cursor: pointer; transition: all 0.25s;
+  }
+  .btn:hover { border-color: var(--teal); color: var(--teal); }
+  .btn.glow { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 26px color-mix(in srgb, var(--accent) 48%, transparent); }
+  .btn.glow:hover { color: #fff; filter: brightness(1.12); }
+
+  /* ANAMORPHIC CINEMA OPENER */
+  .cinema-hero {
+    position: relative; min-height: 94svh; display: flex; align-items: flex-end; overflow: hidden;
+    border-bottom: 1px solid var(--line);
+  }
+  .cinema-bg {
+    position: absolute; inset: 0; background: url('../assets/hero_h6.jpg') 56% 24% / cover no-repeat;
+    filter: contrast(1.08) saturate(1.08);
+  }
+  .cinema-hero::after {
+    content: ''; position: absolute; inset: 0;
+    background:
+      radial-gradient(circle at 20% 70%, color-mix(in srgb, var(--accent) 24%, transparent), transparent 55%),
+      linear-gradient(0deg, #04060b 2%, rgba(4,6,11,0.22) 48%, rgba(4,6,11,0.58) 100%);
+  }
+  .timecode {
+    position: absolute; top: 82px; left: 32px; z-index: 3;
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.2em; color: var(--teal);
+  }
+  .cinema-content {
+    position: relative; z-index: 3; max-width: 1400px; width: 100%; margin: 0 auto; padding: 120px 36px 46px;
+    display: flex; justify-content: space-between; align-items: flex-end; gap: 30px; flex-wrap: wrap;
+  }
+  .cinema-content h1 {
+    font-family: var(--display); font-size: clamp(58px, 8.8vw, 134px); font-weight: 800; line-height: 0.86; letter-spacing: -0.03em;
+  }
+  .cinema-content h1 span { display: block; font-family: var(--serif); font-style: italic; font-weight: 400; color: var(--accent); transition: color 0.6s; }
+  .enter-box { display: flex; flex-direction: column; align-items: flex-end; gap: 14px; }
+  .spectrum { display: flex; gap: 3px; height: 28px; align-items: flex-end; }
+  .spectrum i { width: 3px; background: var(--teal); border-radius: 2px; height: 4px; display: block; transition: height 0.12s; }
+
+  /* SECTIONS */
+  section.scene { max-width: 1400px; margin: 0 auto; padding: 84px 36px; }
+  .sc-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 36px; border-bottom: 1px solid var(--line); padding-bottom: 14px; flex-wrap: wrap; gap: 16px; }
+  .sc-top h2 { font-family: var(--display); font-size: clamp(36px, 4.6vw, 60px); font-weight: 800; letter-spacing: -0.02em; }
+  .sc-top h2 em { font-family: var(--serif); font-style: italic; font-weight: 400; color: var(--accent); transition: color 0.5s; }
+  .sc-top small { font-family: var(--mono); font-size: 10.5px; color: var(--teal); letter-spacing: 0.18em; text-transform: uppercase; }
+
+  /* 3D PERSPECTIVE COVER-FLOW STAGE WITH WET REFLECTION */
+  .cf-stage {
+    position: relative; height: 390px; perspective: 1300px; display: flex; align-items: center; justify-content: center;
+    margin-bottom: 16px; overflow: hidden;
+  }
+  .cf-item {
+    position: absolute; width: 290px; height: 290px; border: none; background: none; padding: 0; cursor: pointer;
+    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s, filter 0.55s;
+    transform-style: preserve-3d;
+  }
+  .cf-item img {
+    width: 100%; height: 100%; object-fit: cover; border-radius: 10px; display: block;
+    box-shadow: 0 28px 60px rgba(0,0,0,0.85);
+    -webkit-box-reflect: below 8px linear-gradient(transparent 62%, rgba(0,0,0,0.34));
+  }
+  .cf-item.center img { border: 2px solid var(--accent); box-shadow: 0 0 44px color-mix(in srgb, var(--accent) 42%, transparent), 0 28px 60px rgba(0,0,0,0.9); }
+  .cf-nav { display: flex; justify-content: center; align-items: center; gap: 16px; margin-bottom: 34px; }
+  .cf-title { font-family: var(--display); font-size: 24px; min-width: 240px; text-align: center; }
+
+  /* SPLIT SUBTITLE LYRICS THEATER */
+  .theater {
+    display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 24px;
+    background: rgba(10, 14, 24, 0.72); backdrop-filter: blur(22px);
+    border: 1px solid var(--line); border-radius: 20px; padding: 26px;
+    box-shadow: 0 0 80px color-mix(in srgb, var(--accent) 14%, transparent);
+    transition: box-shadow 0.6s;
+  }
+  .th-pills { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 16px; }
+  .th-list { max-height: 440px; overflow-y: auto; }
+  .trow { display: flex; align-items: center; gap: 10px; padding: 10px 10px; border-radius: 10px; cursor: pointer; border: 1px solid transparent; }
+  .trow:hover { background: rgba(255,255,255,0.05); }
+  .trow.active { background: color-mix(in srgb, var(--accent) 18%, transparent); border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+  .tp { width: 28px; height: 28px; border-radius: 50%; border: none; background: rgba(255,255,255,0.12); color: #fff; display: grid; place-items: center; cursor: pointer; flex-shrink: 0; }
+  .tp.playing, .tp:hover { background: var(--accent); }
+  .th-lyr { padding: 14px 24px; max-height: 490px; overflow-y: auto; border-left: 1px solid var(--line); }
+  .th-lyr small { font-family: var(--mono); font-size: 10px; color: var(--teal); letter-spacing: 0.16em; }
+  .th-lyr h3 { font-family: var(--serif); font-style: italic; font-size: 42px; font-weight: 400; margin: 4px 0 18px; }
+  .th-lyr pre { font-family: 'Inter', sans-serif; font-size: 16.5px; line-height: 1.9; white-space: pre-wrap; color: #dbe4f0; font-weight: 300; }
+
+  /* INTERACTIVE ANAMORPHIC YOUTUBE SCREEN */
+  .yt-cinema { display: grid; grid-template-columns: 1.4fr 0.6fr; gap: 20px; }
+  .yt-big {
+    position: relative; min-height: 430px; border-radius: 18px; overflow: hidden; border: 1px solid var(--line);
+    display: flex; align-items: flex-end; text-decoration: none; color: #fff;
+  }
+  .yt-big img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s; }
+  .yt-big:hover img { transform: scale(1.05); }
+  .yt-big::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(4,6,11,0.94) 8%, rgba(4,6,11,0.12) 65%); }
+  .yt-big-in { position: relative; z-index: 2; padding: 28px; width: 100%; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+  .yt-big-in h3 { font-family: var(--display); font-size: clamp(26px, 3vw, 38px); line-height: 1.05; }
+  .yt-tabs { display: flex; flex-direction: column; gap: 10px; }
+  .yt-tab {
+    flex: 1; padding: 16px; border-radius: 14px; border: 1px solid var(--line);
+    background: rgba(10,14,24,0.72); color: #fff; text-align: left; cursor: pointer; transition: all 0.25s;
+  }
+  .yt-tab:hover, .yt-tab.active { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, rgba(10,14,24,0.8)); }
+  .yt-tab small { font-family: var(--mono); font-size: 9.5px; color: var(--teal); display: block; text-transform: uppercase; }
+  .yt-tab strong { font-family: var(--display); font-size: 17px; }
+
+  /* EDGE-LIT BACKLIT MERCH SHELF */
+  .shelf { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .item {
+    position: relative; border-radius: 16px; overflow: hidden; border: 1px solid var(--line);
+    background: rgba(10,14,24,0.74); backdrop-filter: blur(14px); text-decoration: none; color: #fff;
+    transition: transform 0.35s, border-color 0.35s, box-shadow 0.35s;
+  }
+  .item:hover { transform: translateY(-6px); border-color: var(--teal); box-shadow: 0 20px 44px rgba(0,0,0,0.65); }
+  .item img { width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block; }
+  .item-b { padding: 16px 18px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .item-b small { font-family: var(--mono); font-size: 9.5px; color: var(--teal); display: block; text-transform: uppercase; }
+  .item-b h3 { font-family: var(--display); font-size: 18px; }
+  .item-b strong { font-family: var(--serif); font-style: italic; font-size: 28px; color: var(--amber); }
+
+  /* WIDESCREEN HORIZON PANORAMAS (BIO SET B) */
+  .horizons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .hz { position: relative; aspect-ratio: 3/4; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); display: flex; align-items: flex-end; }
+  .hz img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.9s; }
+  .hz:hover img { transform: scale(1.06); }
+  .hz::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(4,6,11,0.92) 8%, transparent 55%); }
+  .hz-t { position: relative; z-index: 2; padding: 24px; }
+  .hz-t small { font-family: var(--mono); font-size: 10px; color: var(--amber); letter-spacing: 0.16em; }
+  .hz-t h3 { font-family: var(--display); font-size: 28px; margin: 4px 0; }
+  .hz-t blockquote { font-family: var(--serif); font-style: italic; font-size: 19px; color: #d1dceb; }
+
+  /* PERSISTENT GLASS AUDIO DOCK */
+  .dock {
+    position: fixed; left: 16px; right: 16px; bottom: 12px; z-index: 70; max-width: 1368px; margin: 0 auto;
+    background: rgba(8,12,20,0.88); backdrop-filter: blur(22px);
+    border: 1px solid rgba(56,214,224,0.3); border-radius: 16px; padding: 9px 16px;
+    display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px;
+  }
+  .dock-l { display: flex; align-items: center; gap: 10px; }
+  .dock-l img { width: 42px; height: 42px; border-radius: 8px; object-fit: cover; }
+  .dock-l strong { font-size: 13px; display: block; line-height: 1.2; }
+  .dock-l small { font-family: var(--mono); font-size: 10px; color: var(--teal); }
+  .dock-m { display: flex; align-items: center; gap: 12px; }
+  .dock-p { width: 38px; height: 38px; border-radius: 50%; border: none; background: var(--accent); color: #fff; display: grid; place-items: center; cursor: pointer; flex-shrink: 0; }
+  .prog { flex: 1; height: 5px; border-radius: 99px; background: rgba(255,255,255,0.12); overflow: hidden; cursor: pointer; }
+  .prog div { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--teal)); }
+
+  .foot { max-width: 1400px; margin: 0 auto; padding: 40px 36px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .foot form { display: flex; gap: 8px; }
+  .foot input { padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255,255,255,0.05); color: #fff; font-family: var(--mono); font-size: 11px; }
+
+  @media (max-width: 1000px) {
+    .theater, .yt-cinema { grid-template-columns: 1fr; }
+    .th-lyr { border-left: none; border-top: 1px solid var(--line); padding: 18px 4px; }
+    .shelf, .horizons { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 640px) {
+    .nav { padding: 12px 16px; }
+    .hide-m { display: none; }
+    .cinema-content, section.scene, .foot { padding-left: 16px; padding-right: 16px; }
+    .cf-stage { height: 280px; }
+    .cf-item { width: 210px; height: 210px; }
+    .shelf, .horizons { grid-template-columns: 1fr; }
+    .dock { grid-template-columns: 1fr auto; }
+    .prog, .dock-r { display: none; }
+  }
+</style>
+</head>
+<body>
+  <canvas id="rain-canvas"></canvas>
+
+  <nav class="nav">
+    <a class="brand" href="#top"><span class="dot"></span><strong>TEO PERALEZ</strong></a>
+    <div class="nav-r">
+      <a class="btn hide-m" href="#flow">Records</a>
+      <a class="btn hide-m" href="#yt">YouTube</a>
+      <a class="btn hide-m" href="#store">Store</a>
+      <a class="btn hide-m" href="https://www.teoperalez.com" target="_blank">Hub</a>
+      <a class="btn glow" href="https://www.zazzle.com/store/teoperalez" target="_blank">Personal Store</a>
+    </div>
+  </nav>
+
+  <header class="cinema-hero" id="top">
+    <div class="cinema-bg"></div>
+    <div class="timecode">04:12:08 · RAIN / WHISKEY / POR DESEO</div>
+    <div class="cinema-content">
+      <h1>TEO PERALEZ<span>after midnight.</span></h1>
+      <div class="enter-box">
+        <div class="spectrum" id="spec"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn glow" id="hero-soundtrack">▶ Play “Rain”</button>
+          <a class="btn" href="#flow">3D Records &darr;</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="scene" id="flow">
+      <div class="sc-top"><h2>3D <em>Listening Stage</em></h2><small>Swipe · Click · Listen</small></div>
+      <div class="cf-stage" id="cf-stage"></div>
+      <div class="cf-nav">
+        <button class="btn" id="cf-prev">&larr;</button>
+        <div class="cf-title" id="cf-title">RAIN</div>
+        <button class="btn" id="cf-next">&rarr;</button>
+      </div>
+      <div class="theater">
+        <div>
+          <div class="th-pills" id="th-pills"></div>
+          <div class="th-list" id="th-list"></div>
+        </div>
+        <div class="th-lyr" id="th-lyr"></div>
+      </div>
+    </section>
+
+    <section class="scene" id="yt" style="padding-top:16px;">
+      <div class="sc-top"><h2>YouTube <em>Screening</em></h2><small>Live &amp; Audio</small></div>
+      <div class="yt-cinema" id="yt-cinema"></div>
+    </section>
+
+    <section class="scene" id="store" style="padding-top:16px;">
+      <div class="sc-top">
+        <h2>Direct <em>Vault</em></h2>
+        <a class="btn glow" href="https://www.zazzle.com/store/teoperalez" target="_blank">Personal Store &rarr;</a>
+      </div>
+      <div class="shelf" id="shelf"></div>
+    </section>
+
+    <section class="scene" id="roots" style="padding-top:16px;">
+      <div class="sc-top"><h2>Three <em>Horizons</em></h2><small>Latin · Colorado · Nebraska</small></div>
+      <div class="horizons" id="horizons"></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <a class="btn glow" href="https://patreon.com/user?u=54651563" target="_blank">Patreon</a>
+      <a class="btn" href="https://www.zazzle.com/store/teoperalez" target="_blank">Personal Store</a>
+      <a class="btn" href="https://www.youtube.com/channel/UCLq1g80Ezafjci5aizWg69w" target="_blank">YouTube</a>
+      <a class="btn" href="https://www.teoperalez.com" target="_blank">teoperalez.com</a>
+    </div>
+    <form onsubmit="event.preventDefault(); this.querySelector('button').textContent='JOINED ✓';">
+      <input type="email" placeholder="Mailing list email" required />
+      <button class="btn" type="submit">Join</button>
+    </form>
+  </footer>
+
+  <div class="dock">
+    <div class="dock-l">
+      <img id="d-art" src="../assets/alb_rain.jpg" alt="" />
+      <div><strong id="d-tr">Rain</strong><small id="d-alb">RAIN · 30s Preview</small></div>
+    </div>
+    <div class="dock-m">
+      <button class="dock-p" id="d-btn"></button>
+      <div class="prog" id="d-bar"><div id="d-fill"></div></div>
+    </div>
+    <div class="dock-r" style="display:flex;gap:8px;">
+      <a class="btn" href="#flow">Lyrics</a>
+      <a class="btn glow" href="#store">Buy</a>
+    </div>
+  </div>
+
+  <script src="catalog.js"></script>
+  <script src="shared.js"></script>
+  <script>
+    const COVERS = {
+      'whiskey-lullabies': '../assets/alb_whiskey.jpg', 'por-deseo': '../assets/alb_deseo.jpg', 'rain': '../assets/alb_rain.jpg',
+      'songs-from-the-road': '../assets/alb_road_s2.jpg', 'done-gone-folk': '../assets/alb_folk_f3.jpg', 'revolution': '../assets/alb_rev_v2.jpg',
+      'live-on-889-krfc': '../assets/alb_krfc_k2.jpg', 'the-smell-of-burning-leaves': '../assets/alb_burn_b1.jpg',
+    };
+    const ACCENTS = {
+      'whiskey-lullabies': '#f0a43c', 'por-deseo': '#e03e2d', 'rain': '#ff2e4c',
+      'songs-from-the-road': '#38d6e0', 'done-gone-folk': '#54c9b2', 'revolution': '#e65b3c',
+      'live-on-889-krfc': '#e63946', 'the-smell-of-burning-leaves': '#d98a3f',
+    };
+    const BIOS_IMG = { 'latin-roots': '../assets/bio_latin_b.jpg', 'colorado-blues': '../assets/bio_colorado_b.jpg', 'nebraska-soul': '../assets/bio_nebraska_b.jpg' };
+    const { albums, bios, videos, storeItems, links } = window.TEO_CATALOG;
+    const I = window.TEO_ICONS;
+
+    // Live Midnight Rain & Dynamic Neon Bokeh Canvas
+    let currentHex = '#ff2e4c';
+    (function () {
+      const c = document.getElementById('rain-canvas'), ctx = c.getContext('2d');
+      let w, h;
+      const sz = () => { w = c.width = innerWidth; h = c.height = innerHeight; };
+      sz(); window.addEventListener('resize', sz);
+      const drops = Array.from({ length: 115 }, () => ({ x: Math.random() * w, y: Math.random() * h, len: 14 + Math.random() * 24, v: 6 + Math.random() * 9, a: 0.08 + Math.random() * 0.2 }));
+      const orbs = Array.from({ length: 8 }, (_, i) => ({ x: Math.random() * w, y: Math.random() * h, r: 100 + Math.random() * 140, vx: (Math.random() - 0.5) * 0.25, vy: (Math.random() - 0.5) * 0.2, teal: i % 2 === 0 }));
+      const red = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      (function loop() {
+        ctx.clearRect(0, 0, w, h);
+        for (const o of orbs) {
+          const g = ctx.createRadialGradient(o.x, o.y, 4, o.x, o.y, o.r);
+          g.addColorStop(0, o.teal ? 'rgba(56,214,224,0.09)' : currentHex + '20');
+          g.addColorStop(1, 'transparent');
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2); ctx.fill();
+          if (!red) { o.x = (o.x + o.vx + w) % w; o.y = (o.y + o.vy + h) % h; }
+        }
+        ctx.lineWidth = 1;
+        for (const d of drops) {
+          ctx.strokeStyle = `rgba(180,220,245,${d.a})`;
+          ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - 2.5, d.y + d.len); ctx.stroke();
+          if (!red) { d.y += d.v; d.x -= 0.7; if (d.y > h) { d.y = -30; d.x = Math.random() * (w + 80); } }
+        }
+        if (!red) requestAnimationFrame(loop);
+      })();
+    })();
+
+    const spec = document.getElementById('spec');
+    for (let i = 0; i < 20; i++) spec.appendChild(document.createElement('i'));
+    const bars = Array.from(spec.children);
+    setInterval(() => {
+      const on = window.TEO_AUDIO.getState().playing;
+      bars.forEach((b, i) => b.style.height = (on ? 5 + Math.round(Math.abs(Math.sin(Date.now() / 130 + i * 0.7)) * 22) : 4) + 'px');
+    }, 100);
+
+    // 3D Cover-Flow state (default RAIN = index 2)
+    let curIdx = 2, curTr = 4;
+    const cfStage = document.getElementById('cf-stage');
+    cfStage.innerHTML = albums.map((a, i) => `<button class="cf-item" data-i="${i}"><img src="${COVERS[a.id]}" alt="${escapeHtml(a.title)}" /></button>`).join('');
+    const cfBtns = Array.from(cfStage.children);
+    cfBtns.forEach(b => b.onclick = () => selectIdx(Number(b.dataset.i)));
+
+    function selectIdx(idx) {
+      curIdx = (idx + albums.length) % albums.length;
+      const alb = albums[curIdx];
+      curTr = alb.id === 'rain' ? 4 : (alb.id === 'whiskey-lullabies' ? 13 : 1);
+      currentHex = ACCENTS[alb.id] || '#ff2e4c';
+      document.documentElement.style.setProperty('--accent', currentHex);
+      layoutFlow();
+      renderTheater(window.TEO_AUDIO.getState());
+    }
+
+    function layoutFlow() {
+      const mobile = innerWidth < 640;
+      const step = mobile ? 120 : 185;
+      cfBtns.forEach((el, i) => {
+        let d = i - curIdx;
+        if (d > albums.length / 2) d -= albums.length;
+        if (d < -albums.length / 2) d += albums.length;
+        const abs = Math.abs(d);
+        el.classList.toggle('center', d === 0);
+        const tx = d * step;
+        const tz = d === 0 ? 110 : -abs * 110;
+        const ry = d === 0 ? 0 : (d < 0 ? 38 : -38);
+        const sc = d === 0 ? 1 : Math.max(0.62, 0.86 - abs * 0.08);
+        el.style.transform = `translate3d(${tx}px, 0, ${tz}px) rotateY(${ry}deg) scale(${sc})`;
+        el.style.zIndex = 20 - abs;
+        el.style.opacity = abs > 3 ? 0 : Math.max(0.28, 1 - abs * 0.24);
+      });
+      document.getElementById('cf-title').textContent = `${albums[curIdx].title} · ${albums[curIdx].year}`;
+    }
+    window.addEventListener('resize', layoutFlow);
+    document.getElementById('cf-prev').onclick = () => selectIdx(curIdx - 1);
+    document.getElementById('cf-next').onclick = () => selectIdx(curIdx + 1);
+
+    function playActive() {
+      const alb = albums[curIdx], tr = alb.tracks.find(t => t.number === curTr) || alb.tracks[0];
+      window.TEO_AUDIO.toggle({ key: `${alb.id}::${tr.number}`, url: tr.previewUrl, albumTitle: alb.title, trackTitle: tr.title, cover: COVERS[alb.id] });
+    }
+    document.getElementById('hero-soundtrack').onclick = () => { selectIdx(2); playActive(); };
+
+    function renderTheater(s) {
+      const alb = albums[curIdx], tr = alb.tracks.find(t => t.number === curTr) || alb.tracks[0];
+      document.getElementById('th-pills').innerHTML = `
+        <a class="btn glow" href="#store">FLAC $${alb.digitalPrice} · LP $${alb.vinylPrice}</a>
+        <a class="btn" href="${alb.links.spotify}" target="_blank">${I.spotify} Spotify</a>
+        <a class="btn" href="${alb.links.apple}" target="_blank">${I.apple} Apple</a>
+        <a class="btn" href="${alb.links.bandcamp}" target="_blank">${I.bandcamp} Bandcamp</a>
+        <a class="btn" href="${alb.links.youtube}" target="_blank">${I.youtube} YouTube</a>
+      `;
+      document.getElementById('th-list').innerHTML = alb.tracks.map(t => {
+        const on = s.playing && s.trackKey === `${alb.id}::${t.number}`;
+        return `
+          <div class="trow ${t.number === tr.number ? 'active' : ''}" data-n="${t.number}">
+            <button class="tp ${on ? 'playing' : ''}">${on ? I.pause : I.play}</button>
+            <span style="flex:1;font-size:13.5px;">${t.number}. ${escapeHtml(t.title)}</span>
+            <small style="font-family:var(--mono);font-size:10px;color:var(--muted);">${t.duration || ''}</small>
+          </div>
+        `;
+      }).join('');
+      document.querySelectorAll('.trow').forEach(r => r.onclick = e => {
+        curTr = Number(r.dataset.n);
+        if (e.target.closest('.tp')) playActive();
+        renderTheater(window.TEO_AUDIO.getState());
+      });
+      document.getElementById('th-lyr').innerHTML = `
+        <small>${escapeHtml(alb.title)} · TRACK ${tr.number}/${alb.trackCount}</small>
+        <h3>${escapeHtml(tr.title)}</h3>
+        ${tr.lyrics ? `<pre>${escapeHtml(tr.lyrics)}</pre>` : `<p style="color:var(--muted);">Lyrics archive coming soon. Hit play to sample.</p>`}
+      `;
+    }
+
+    let yIdx = 0;
+    function renderYT() {
+      const v = videos[yIdx];
+      document.getElementById('yt-cinema').innerHTML = `
+        <a class="yt-big" href="${v.url}" target="_blank">
+          <img src="${v.thumb}" alt="${escapeHtml(v.title)}" />
+          <div class="yt-big-in">
+            <div><small style="font-family:var(--mono);font-size:10px;color:var(--teal);">${escapeHtml(v.tag)} · ${escapeHtml(v.duration)}</small><h3>${escapeHtml(v.title)}</h3></div>
+            <span class="btn glow">${I.youtube} Watch ↗</span>
+          </div>
+        </a>
+        <div class="yt-tabs">${videos.map((x, i) => `
+          <button class="yt-tab ${i === yIdx ? 'active' : ''}" data-i="${i}"><small>${escapeHtml(x.tag)}</small><strong>${escapeHtml(x.title)}</strong></button>
+        `).join('')}</div>
+      `;
+      document.querySelectorAll('.yt-tab').forEach(b => b.onclick = () => { yIdx = Number(b.dataset.i); renderYT(); });
+    }
+
+    document.getElementById('shelf').innerHTML = storeItems.map(it => `
+      <a class="item" href="${links.personalStore}" target="_blank">
+        <img src="${it.image}" alt="${escapeHtml(it.title)}" />
+        <div class="item-b"><div><small>${escapeHtml(it.badge.split('·')[0])}</small><h3>${escapeHtml(it.title)}</h3></div><strong>${it.price}</strong></div>
+      </a>
+    `).join('');
+
+    document.getElementById('horizons').innerHTML = bios.map((b, i) => `
+      <article class="hz">
+        <img src="${BIOS_IMG[b.id]}" alt="${escapeHtml(b.title)}" />
+        <div class="hz-t"><small>0${i+1}</small><h3>${escapeHtml(b.title)}</h3><blockquote>${escapeHtml(b.quote)}</blockquote></div>
+      </article>
+    `).join('');
+
+    document.getElementById('d-btn').onclick = () => {
+      if (!window.TEO_AUDIO.getState().trackKey) playActive(); else window.TEO_AUDIO.toggleCurrent();
+    };
+    document.getElementById('d-bar').onclick = e => {
+      const r = e.currentTarget.getBoundingClientRect();
+      window.TEO_AUDIO.seek((e.clientX - r.left) / r.width);
+    };
+
+    layoutFlow(); renderYT();
+    window.TEO_AUDIO.subscribe(s => {
+      renderTheater(s);
+      document.getElementById('d-btn').innerHTML = s.playing ? I.pause : I.play;
+      document.getElementById('d-fill').style.width = `${Math.round((s.progress || 0) * 100)}%`;
+      if (s.trackTitle) {
+        document.getElementById('d-tr').textContent = s.trackTitle;
+        document.getElementById('d-alb').textContent = `${s.albumTitle} · 30s Preview`;
+        if (s.cover) document.getElementById('d-art').src = s.cover;
+      }
+    });
+  </script>
+</body>
+</html>
