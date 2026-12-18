@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Department — Teo Peralez Store</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="shell.css" />
+<style>
+  .dept-nav {
+    position: sticky; top: 90px; z-index: 45;
+    display: flex; align-items: center; gap: 8px; overflow-x: auto;
+    padding: 10px 0 12px; margin-bottom: 26px;
+    background: rgba(7, 5, 4, 0.92); backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--hair);
+  }
+  .dept-link {
+    flex: 0 0 auto; display: inline-flex; align-items: center; gap: 7px;
+    padding: 8px 15px; border-radius: 999px; border: 1px solid var(--hair);
+    background: var(--elev); color: var(--muted); text-decoration: none;
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase;
+    transition: all 0.22s;
+  }
+  .dept-link:hover, .dept-link.active { background: var(--brass); color: #120b06; border-color: var(--brass); font-weight: 600; }
+
+  .cat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 52px; }
+  .prod {
+    background: var(--elev); border: 1px solid var(--hair); border-radius: 14px; overflow: hidden;
+    display: flex; flex-direction: column; transition: transform 0.3s, border-color 0.3s;
+  }
+  .prod:hover { transform: translateY(-5px); border-color: var(--brass-dim); }
+  .prod-img { position: relative; aspect-ratio: 4/3; overflow: hidden; background: #0c0907; }
+  .prod-img.sq { aspect-ratio: 1; }
+  .prod-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.7s; }
+  .prod:hover .prod-img img { transform: scale(1.05); }
+  .prod-play {
+    position: absolute; bottom: 10px; right: 10px; width: 34px; height: 34px; border-radius: 50%;
+    border: 1px solid var(--brass); background: rgba(7,5,4,0.84); color: var(--brass);
+    display: grid; place-items: center; cursor: pointer; z-index: 2;
+  }
+  .prod-body { padding: 18px; display: flex; flex-direction: column; flex: 1; gap: 10px; }
+  .prod-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .prod-top small { font-family: var(--mono); font-size: 9.5px; color: var(--brass); text-transform: uppercase; letter-spacing: 0.1em; }
+  .prod-top strong { font-family: var(--serif); font-style: italic; font-size: 28px; font-weight: 400; }
+  .prod-body h3 { font-family: var(--serif); font-size: 26px; font-weight: 400; line-height: 1.06; }
+  .prod-body h3 a { color: inherit; text-decoration: none; }
+  .prod-body h3 a:hover { color: var(--brass); }
+  .prod-actions { margin-top: auto; display: flex; gap: 8px; }
+
+  @media (max-width: 960px) { .cat-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 640px) { .cat-grid { grid-template-columns: 1fr; gap: 18px; } }
+</style>
+</head>
+<body>
+  <main class="page-wrap">
+    <div class="page-top" style="margin-bottom:14px;">
+      <div>
+        <small id="cat-kicker">Store Department</small>
+        <h1 id="cat-title">Department</h1>
+      </div>
+      <a class="btn" href="store.html">&larr; Back to Boutique</a>
+    </div>
+
+    <nav class="dept-nav" id="dept-nav" aria-label="Store Departments"></nav>
+    <section class="cat-grid" id="cat-grid"></section>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="shell.js"></script>
+  <script>
+    window.initShell('store');
+    const P = window.TP_PRODUCTS, D = window.TP_DEPARTMENTS, I = window.TP_ICONS;
+    const params = new URLSearchParams(location.search);
+    const curCat = D.some(d => d.id === params.get('cat')) ? params.get('cat') : 'digital';
+    const dept = D.find(d => d.id === curCat);
+
+    document.title = `${dept.label} — Teo Peralez Store`;
+    document.getElementById('cat-kicker').textContent = dept.kicker;
+    const words = dept.label.split(' ');
+    document.getElementById('cat-title').innerHTML = words.length > 1
+      ? `${esc(words[0])} <em>${esc(words.slice(1).join(' '))}</em>`
+      : `<em>${esc(dept.label)}</em>`;
+
+    document.getElementById('dept-nav').innerHTML =
+      `<a class="dept-link" href="store.html">Featured</a>` +
+      D.map(d => {
+        const cnt = P.filter(x => x.category === d.id).length;
+        return `<a class="dept-link ${d.id === curCat ? 'active' : ''}" href="store-category.html?cat=${d.id}">${esc(d.label)} (${cnt})</a>`;
+      }).join('');
+
+    const items = P.filter(x => x.category === curCat);
+    const isSq = curCat === 'digital';
+    document.getElementById('cat-grid').innerHTML = items.map(it => `
+      <article class="prod">
+        <div class="prod-img ${isSq ? 'sq' : ''}">
+          <a href="product.html?id=${it.id}" style="display:block;width:100%;height:100%;"><img src="${it.image}" alt="${esc(it.title)}" /></a>
+          <button class="prod-play" data-play="${it.id}" title="Play audio preview">${I.play}</button>
+        </div>
+        <div class="prod-body">
+          <div class="prod-top"><small>${esc(it.badge)}</small><strong>$${it.price}</strong></div>
+          <h3><a href="product.html?id=${it.id}">${esc(it.title)}</a></h3>
+          <div class="prod-actions">
+            <a class="btn gold" href="product.html?id=${it.id}" style="flex:1;">View Details</a>
+            <button class="btn" data-add="${it.id}">${I.bag} +Bag</button>
+          </div>
+        </div>
+      </article>
+    `).join('');
+
+    document.querySelectorAll('[data-play]').forEach(b => b.onclick = () => {
+      const it = P.find(x => x.id === b.dataset.play);
+      window.TP_PLAYER.playTrack(it.albumId, it.trackNum, false);
+    });
+    document.querySelectorAll('[data-add]').forEach(b => b.onclick = () => {
+      const it = P.find(x => x.id === b.dataset.add);
+      window.TP_CART.add({ ...it, variant: it.variants[0] || '', size: it.sizes[2] || it.sizes[0] || '' });
+    });
+  </script>
+</body>
+</html>
