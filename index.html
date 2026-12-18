@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Teo Peralez — 5 Interactive Web Concepts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #070605; color: #f4ecde; font-family: system-ui, -apple-system, sans-serif; padding: 40px 20px 72px; }
+  .wrap { max-width: 1240px; margin: 0 auto; }
+  header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid rgba(244,236,222,0.16); padding-bottom: 18px; margin-bottom: 34px; flex-wrap: wrap; gap: 12px; }
+  h1 { font-family: 'Instrument Serif', Georgia, serif; font-size: clamp(42px, 6vw, 72px); font-weight: 400; line-height: 0.94; }
+  h1 em { color: #dca354; font-style: italic; }
+  header small { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #dca354; letter-spacing: 0.16em; text-transform: uppercase; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 22px; }
+  a.card {
+    display: flex; flex-direction: column; text-decoration: none; color: inherit;
+    border: 1px solid rgba(244,236,222,0.15); background: #110e0c; overflow: hidden; transition: all 0.3s;
+  }
+  a.card:hover { border-color: #dca354; transform: translateY(-6px); }
+  .card img { width: 100%; aspect-ratio: 16/10; object-fit: cover; display: block; }
+  .body { padding: 18px 20px 22px; }
+  .body small { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #dca354; letter-spacing: 0.14em; text-transform: uppercase; }
+  .body h2 { font-family: 'Instrument Serif', Georgia, serif; font-size: 32px; font-weight: 400; margin: 4px 0 6px; }
+  .body p { font-size: 13px; color: #a79c8c; line-height: 1.5; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Teo Peralez — <em>5 Interactive Concepts</em></h1>
+      <small>Tap any world · Live Audio &amp; Mobile Ready</small>
+    </header>
+    <div class="grid">
+      <a class="card" href="01-backstage-turntable.html">
+        <img src="assets/hero_h6.jpg" alt="Backstage Listening Room" />
+        <div class="body"><small>Concept I</small><h2>Backstage Listening Room</h2><p>Live cigar-smoke canvas, spinning 33⅓ RPM turntable &amp; tonearm, dancing VU meters, velvet gold-foil lyrics.</p></div>
+      </a>
+      <a class="card" href="02-el-grabado-exhibition.html">
+        <img src="assets/alb_deseo.jpg" alt="El Grabado" />
+        <div class="body"><small>Concept II</small><h2>El Grabado Exhibition</h2><p>Cotton-rag museum atelier, unfolding 3-wing Gatefold LP, darkroom YouTube light table, expanding Woodcut altarpiece.</p></div>
+      </a>
+      <a class="card" href="03-midnight-rain-cinema.html">
+        <img src="assets/alb_rain.jpg" alt="4 AM in Rain" />
+        <div class="body"><small>Concept III</small><h2>4 AM in Rain</h2><p>Live falling-rain &amp; neon bokeh canvas, 3D perspective Cover-Flow with floor reflections, docked bottom audio bar.</p></div>
+      </a>
+      <a class="card" href="04-analog-fm-vault.html">
+        <img src="assets/alb_krfc_k4.jpg" alt="88.9 FM & Tape Vault" />
+        <div class="body"><small>Concept IV</small><h2>88.9 FM &amp; Tape Vault</h2><p>Interactive backlit FM radio dial, spinning dual-reel tape deck, brass-clipped parchment lyrics, broadcast monitor bay.</p></div>
+      </a>
+      <a class="card" href="05-monolith-stage.html">
+        <img src="assets/hero_h1.jpg" alt="The Monolith Stage" />
+        <div class="body"><small>Concept V</small><h2>The Monolith Stage</h2><p>Stark B&amp;W floor-guitar sculpture, cursor-following cover index that parts like stage curtains, expanding 3-panel mural.</p></div>
+      </a>
+    </div>
+  </div>
+</body>
+</html>

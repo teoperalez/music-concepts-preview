@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>I · Backstage Listening Room — Teo Peralez</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@300;400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #060403;
+    --brass: #dca354;
+    --brass-dim: rgba(220, 163, 84, 0.32);
+    --oxblood: #942426;
+    --cream: #f4ecde;
+    --muted: #9e9180;
+    --hair: rgba(244, 236, 222, 0.12);
+    --serif: 'Instrument Serif', Georgia, serif;
+    --body: 'Cormorant Garamond', Georgia, serif;
+    --sans: 'Plus Jakarta Sans', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; background: var(--bg); color: var(--cream); font-family: var(--sans); }
+  body { background: var(--bg); overflow-x: hidden; }
+
+  @media (pointer: fine) {
+    .cursor-ring {
+      position: fixed; top: 0; left: 0; z-index: 999; pointer-events: none;
+      width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(220,163,84,0.6);
+      transform: translate(-50%, -50%); transition: width 0.25s, height 0.25s, background 0.25s;
+      display: grid; place-items: center; font-family: var(--mono); font-size: 9px; letter-spacing: 0.14em; color: #120b06;
+    }
+    .cursor-ring.active { width: 72px; height: 72px; background: rgba(220,163,84,0.92); border-color: var(--brass); }
+  }
+  @media (pointer: coarse) { .cursor-ring { display: none; } }
+
+  /* Minimal Floating Corner Nav */
+  .hud {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 60;
+    padding: 18px 32px; display: flex; justify-content: space-between; align-items: center;
+    background: linear-gradient(180deg, rgba(6,4,3,0.82), transparent);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--cream); }
+  .seal {
+    width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--brass);
+    display: grid; place-items: center; font-family: var(--serif); font-style: italic; font-size: 18px; color: var(--brass);
+  }
+  .brand strong { font-family: var(--serif); font-size: 23px; font-weight: 400; letter-spacing: 0.04em; }
+  .nav-pills { display: flex; align-items: center; gap: 8px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 7px; padding: 8px 15px; border-radius: 999px;
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase;
+    text-decoration: none; color: var(--cream); border: 1px solid rgba(244,236,222,0.2);
+    background: rgba(6,4,3,0.62); backdrop-filter: blur(12px); cursor: pointer; transition: all 0.25s;
+  }
+  .pill:hover { border-color: var(--brass); color: var(--brass); }
+  .pill.gold { background: var(--brass); color: #120b06; border-color: var(--brass); font-weight: 500; }
+  .pill.gold:hover { background: #ebb76b; color: #120b06; box-shadow: 0 0 26px rgba(220,163,84,0.42); }
+
+  /* Floating Roman Chapter Scrubber */
+  .rail {
+    position: fixed; right: 24px; top: 50%; transform: translateY(-50%); z-index: 55;
+    display: flex; flex-direction: column; gap: 16px; align-items: flex-end;
+  }
+  .rail a {
+    display: flex; align-items: center; gap: 10px; text-decoration: none;
+    font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.16em; color: rgba(244,236,222,0.4);
+  }
+  .rail a span.t { opacity: 0; transition: opacity 0.25s; }
+  .rail a:hover span.t, .rail a.active span.t { opacity: 1; color: var(--brass); }
+  .rail a .d { width: 18px; height: 1px; background: rgba(244,236,222,0.3); transition: all 0.25s; }
+  .rail a:hover .d, .rail a.active .d { width: 32px; background: var(--brass); box-shadow: 0 0 8px var(--brass); }
+
+  /* SCENE I: BACKSTAGE CURTAIN + LIVE SMOKE CANVAS */
+  .curtain {
+    position: relative; min-height: 100svh; display: flex; align-items: flex-end; overflow: hidden;
+    border-bottom: 1px solid var(--hair);
+  }
+  .curtain-bg {
+    position: absolute; inset: -3%; background: url('assets/hero_h6.jpg') 58% 22% / cover no-repeat;
+    transition: transform 0.25s ease-out;
+  }
+  .curtain-veil {
+    position: absolute; inset: 0; z-index: 2;
+    background:
+      linear-gradient(90deg, rgba(6,4,3,0.88) 0%, rgba(6,4,3,0.36) 44%, rgba(6,4,3,0.12) 100%),
+      linear-gradient(0deg, #060403 0%, rgba(6,4,3,0.1) 38%, rgba(6,4,3,0.45) 100%);
+  }
+  #smoke-canvas { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0.78; }
+  .curtain-inner {
+    position: relative; z-index: 5; max-width: 1380px; width: 100%; margin: 0 auto;
+    padding: 120px 44px 48px; display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; flex-wrap: wrap;
+  }
+  .curtain h1 {
+    font-family: var(--serif); font-size: clamp(72px, 10.5vw, 156px); font-weight: 400;
+    line-height: 0.84; letter-spacing: -0.025em;
+  }
+  .curtain h1 em { font-style: italic; color: var(--brass); display: block; padding-left: 0.38em; }
+  .hero-controls { display: flex; flex-direction: column; align-items: flex-end; gap: 18px; }
+  .needle-btn {
+    display: inline-flex; align-items: center; gap: 14px; background: rgba(6,4,3,0.68); backdrop-filter: blur(14px);
+    border: 1px solid var(--brass-dim); padding: 10px 22px 10px 10px; border-radius: 999px;
+    color: var(--cream); cursor: pointer; font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+    transition: all 0.3s;
+  }
+  .needle-btn:hover { border-color: var(--brass); transform: translateY(-2px); }
+  .needle-orb {
+    width: 48px; height: 48px; border-radius: 50%; background: var(--brass); color: #120b06;
+    display: grid; place-items: center; box-shadow: 0 0 24px rgba(220,163,84,0.42);
+  }
+  .stream-icons { display: flex; gap: 14px; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; }
+  .stream-icons a { color: var(--muted); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; transition: color 0.2s; }
+  .stream-icons a:hover { color: var(--brass); }
+
+  /* SECTIONS */
+  section.act { max-width: 1380px; margin: 0 auto; padding: 92px 44px; }
+  .act-top {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 20px;
+    border-bottom: 1px solid var(--hair); padding-bottom: 16px; margin-bottom: 44px; flex-wrap: wrap;
+  }
+  .act-top h2 { font-family: var(--serif); font-size: clamp(44px, 5.4vw, 76px); font-weight: 400; line-height: 0.92; }
+  .act-top h2 em { font-style: italic; color: var(--brass); }
+  .act-top small { font-family: var(--mono); font-size: 10.5px; color: var(--brass); letter-spacing: 0.22em; text-transform: uppercase; }
+
+  /* SCENE II: LIVING TURNTABLE + SLEEVE FAN */
+  .deck-grid { display: grid; grid-template-columns: 1.02fr 0.98fr; gap: 50px; align-items: center; }
+  .deck-grid > *, .ms > *, .proj > * { min-width: 0; }
+  .plinth {
+    max-width: 100%; overflow: hidden;
+    border-radius: 22px; padding: 28px 28px 22px;
+    background: linear-gradient(145deg, #241912 0%, #140d09 60%, #0b0705 100%);
+    border: 1px solid rgba(220,163,84,0.28);
+    box-shadow: 0 40px 90px rgba(0,0,0,0.82), inset 0 1px 0 rgba(255,232,192,0.12);
+  }
+  .plinth-bar { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 10px; letter-spacing: 0.2em; color: var(--brass); margin-bottom: 14px; }
+  .lamp { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); }
+  .lamp i { width: 8px; height: 8px; border-radius: 50%; background: #47201a; display: inline-block; transition: all 0.3s; }
+  .plinth.spinning .lamp i { background: #ff4a3a; box-shadow: 0 0 12px #ff4a3a; }
+
+  .platter-bay { position: relative; aspect-ratio: 1.15 / 1; display: flex; align-items: center; padding-left: 6px; }
+  .platter-rim {
+    width: 78%; aspect-ratio: 1; border-radius: 50%; padding: 7px;
+    background: radial-gradient(circle, #352d25 0 65%, #be914f 96%, #6a4c22 100%);
+    box-shadow: 0 24px 56px rgba(0,0,0,0.85);
+  }
+  .vinyl {
+    width: 100%; height: 100%; border-radius: 50%; position: relative; display: grid; place-items: center;
+    background: repeating-radial-gradient(circle, #0e0d0d 0px, #161413 2px, #0b0a0a 4px, #1d1a18 5.5px);
+    animation: spin 4s linear infinite; animation-play-state: paused;
+  }
+  .plinth.spinning .vinyl { animation-play-state: running; }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  .vinyl::before {
+    content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+    background: conic-gradient(from 35deg, transparent 0deg, rgba(255,232,195,0.14) 36deg, transparent 78deg, transparent 180deg, rgba(255,232,195,0.11) 220deg, transparent 265deg);
+  }
+  .v-label { width: 40%; height: 40%; border-radius: 50%; overflow: hidden; border: 3px solid #14100d; box-shadow: 0 0 0 1px var(--brass-dim); position: relative; z-index: 2; }
+  .v-label img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .spindle { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); z-index: 3; width: 11px; height: 11px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #fae6c3, #8f672b); }
+
+  .arm-base {
+    position: absolute; top: 9%; right: 6%; width: 60px; height: 60px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #4b4136, #171310); border: 2px solid #8c6731; z-index: 6;
+  }
+  .arm {
+    position: absolute; top: 30px; left: 30px; width: 8px; height: 220px; transform-origin: 4px 0;
+    transform: rotate(7deg); transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .plinth.spinning .arm { transform: rotate(28deg); }
+  .arm-rod { width: 4.5px; height: 196px; margin: 0 auto; border-radius: 4px; background: linear-gradient(90deg, #6e532b, #ebc88b, #7a5c30); }
+  .arm-head { width: 20px; height: 30px; margin: -5px auto 0; background: #1c1713; border: 1px solid var(--brass); border-radius: 3px; transform: rotate(20deg); }
+
+  .console {
+    margin-top: 16px; padding-top: 16px; border-top: 1px solid rgba(220,163,84,0.18);
+    display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center;
+  }
+  .play-orb {
+    width: 50px; height: 50px; border-radius: 50%; border: 1px solid var(--brass);
+    background: radial-gradient(circle at 30% 30%, #ebb96b, #a87228); color: #120b06;
+    display: grid; place-items: center; cursor: pointer;
+  }
+  .vu { background: #0c0907; border: 1px solid rgba(220,163,84,0.22); border-radius: 8px; padding: 8px 12px; }
+  .vu-head { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 9.5px; color: var(--brass); margin-bottom: 5px; gap: 8px; }
+  .vu-head span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vu-bars { display: flex; gap: 3px; height: 20px; align-items: flex-end; }
+  .vu-bars div { flex: 1; background: linear-gradient(0deg, #942426, #dca354, #ffe4ae); height: 3px; border-radius: 1px; transition: height 0.11s; }
+
+  .rack { display: flex; flex-direction: column; gap: 22px; }
+  .alb-head small { font-family: var(--mono); font-size: 10.5px; color: var(--brass); letter-spacing: 0.2em; text-transform: uppercase; }
+  .alb-head h3 { font-family: var(--serif); font-size: clamp(42px, 4.6vw, 66px); font-weight: 400; line-height: 0.94; margin: 4px 0 14px; }
+  .alb-links { display: flex; flex-wrap: wrap; gap: 8px; }
+  .sleeves { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; perspective: 900px; }
+  .slv {
+    background: none; border: none; color: var(--cream); text-align: left; cursor: pointer;
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .slv:hover { transform: translateY(-9px) rotateY(-8deg); }
+  .slv.active { transform: translateY(-8px); }
+  .slv img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 4px; display: block; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 16px 30px rgba(0,0,0,0.65); }
+  .slv.active img { border: 2px solid var(--brass); box-shadow: 0 14px 32px rgba(220,163,84,0.32); }
+  .slv span { display: block; font-family: var(--body); font-size: 15px; margin-top: 6px; line-height: 1.1; }
+  .slv small { font-family: var(--mono); font-size: 9.5px; color: var(--brass); }
+
+  /* SCENE III: VELVET & GOLD-FOIL LYRICS */
+  .ms-band { background: #0b0806; border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair); }
+  .ms { display: grid; grid-template-columns: 0.78fr 1.22fr; border: 1px solid rgba(220,163,84,0.26); background: #0e0a08; }
+  .ms-left { border-right: 1px solid rgba(220,163,84,0.2); padding: 22px; max-height: 600px; overflow-y: auto; }
+  .ms-tr { display: flex; align-items: center; gap: 11px; padding: 11px 10px; border-bottom: 1px solid rgba(244,236,222,0.06); cursor: pointer; transition: background 0.2s; }
+  .ms-tr:hover { background: rgba(220,163,84,0.07); }
+  .ms-tr.active { background: rgba(220,163,84,0.14); border-left: 2px solid var(--brass); }
+  .ms-p { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--brass-dim); background: none; color: var(--brass); display: grid; place-items: center; cursor: pointer; flex-shrink: 0; }
+  .ms-p.playing, .ms-p:hover { background: var(--brass); color: #120b06; }
+  .ms-right { padding: 44px 52px; max-height: 600px; overflow-y: auto; background: radial-gradient(circle at 80% 10%, rgba(220,163,84,0.07), transparent 55%); }
+  .ms-right small { font-family: var(--mono); font-size: 10px; color: var(--brass); letter-spacing: 0.22em; text-transform: uppercase; }
+  .ms-right h3 { font-family: var(--serif); font-size: clamp(38px, 4vw, 56px); font-weight: 400; font-style: italic; margin: 6px 0 22px; }
+  .ms-text { font-family: var(--body); font-size: 23px; line-height: 1.76; white-space: pre-line; color: #ece2d2; }
+  .ms-text::first-letter { font-family: var(--serif); font-size: 58px; float: left; line-height: 0.84; padding: 6px 12px 0 0; color: var(--brass); }
+
+  /* SCENE IV: 35MM YOUTUBE PROJECTION */
+  .proj { display: grid; grid-template-columns: 1.45fr 0.55fr; gap: 24px; }
+  .screen {
+    position: relative; min-height: 460px; overflow: hidden; border: 1px solid rgba(220,163,84,0.3);
+    display: flex; align-items: flex-end; text-decoration: none; color: var(--cream);
+  }
+  .screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.9s; }
+  .screen:hover img { transform: scale(1.05); }
+  .screen::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(6,4,3,0.92) 6%, rgba(6,4,3,0.14) 65%); }
+  .tally { position: absolute; top: 18px; left: 18px; z-index: 3; font-family: var(--mono); font-size: 10px; letter-spacing: 0.18em; padding: 5px 11px; background: rgba(6,4,3,0.72); border: 1px solid var(--hair); display: inline-flex; align-items: center; gap: 7px; }
+  .tally::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #e63946; box-shadow: 0 0 10px #e63946; }
+  .screen-foot { position: relative; z-index: 3; padding: 30px; width: 100%; display: flex; justify-content: space-between; align-items: flex-end; gap: 18px; flex-wrap: wrap; }
+  .screen-foot h3 { font-family: var(--serif); font-size: clamp(32px, 3.6vw, 46px); font-weight: 400; line-height: 1; }
+  .reels { display: flex; flex-direction: column; border-top: 1px solid var(--hair); }
+  .reel {
+    flex: 1; padding: 18px 16px; border: none; border-bottom: 1px solid var(--hair); background: none;
+    text-align: left; color: var(--cream); cursor: pointer; transition: all 0.25s;
+  }
+  .reel:hover, .reel.active { background: rgba(220,163,84,0.1); padding-left: 24px; border-left: 2px solid var(--brass); }
+  .reel small { font-family: var(--mono); font-size: 9.5px; color: var(--brass); letter-spacing: 0.16em; text-transform: uppercase; display: block; }
+  .reel strong { font-family: var(--serif); font-size: 25px; font-weight: 400; }
+
+  /* SCENE V: GALLERY VITRINE STORE */
+  .vitrines { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+  .vit { text-decoration: none; color: var(--cream); border-bottom: 1px solid var(--hair); padding-bottom: 18px; transition: border-color 0.3s; }
+  .vit:hover { border-color: var(--brass); }
+  .vit-box { aspect-ratio: 4/3; padding: 16px; margin-bottom: 14px; border: 1px solid var(--hair); background: radial-gradient(circle at 50% 0%, rgba(220,163,84,0.16), #0b0806 72%); overflow: hidden; }
+  .vit-box img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.7s; }
+  .vit:hover .vit-box img { transform: scale(1.06); }
+  .vit-meta { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+  .vit-meta small { font-family: var(--mono); font-size: 9.5px; color: var(--brass); letter-spacing: 0.12em; text-transform: uppercase; }
+  .vit-meta strong { font-family: var(--serif); font-size: 28px; font-style: italic; font-weight: 400; }
+  .vit h3 { font-family: var(--serif); font-size: 26px; font-weight: 400; }
+
+  /* SCENE VI: THREE ROOTS FULL-HEIGHT PORTRAITS */
+  .triptych { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+  .plate { position: relative; aspect-ratio: 3/4; overflow: hidden; border: 1px solid var(--hair); display: flex; align-items: flex-end; }
+  .plate img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.9s; }
+  .plate:hover img { transform: scale(1.06); }
+  .plate::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(6,4,3,0.92) 8%, rgba(6,4,3,0.1) 52%); }
+  .plate-txt { position: relative; z-index: 2; padding: 26px; }
+  .plate-txt small { font-family: var(--mono); font-size: 10px; color: var(--brass); letter-spacing: 0.2em; text-transform: uppercase; }
+  .plate-txt h3 { font-family: var(--serif); font-size: 44px; font-weight: 400; line-height: 0.96; margin: 4px 0 8px; }
+  .plate-txt blockquote { font-family: var(--body); font-style: italic; font-size: 19px; color: #e2d5c1; }
+
+  /* MINIMAL EPILOGUE */
+  .epi {
+    max-width: 1380px; margin: 0 auto; padding: 52px 44px 72px; border-top: 1px solid var(--hair);
+    display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap;
+  }
+  .epi-links { display: flex; flex-wrap: wrap; gap: 10px; }
+  .epi-form { display: flex; border-bottom: 1px solid var(--brass); padding-bottom: 6px; gap: 12px; min-width: 280px; }
+  .epi-form input { flex: 1; background: none; border: none; color: var(--cream); font-family: var(--mono); font-size: 12px; outline: none; }
+  .epi-form button { background: none; border: none; color: var(--brass); font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; cursor: pointer; }
+
+  @media (max-width: 1040px) {
+    .rail { display: none; }
+    .deck-grid, .ms, .proj { grid-template-columns: 1fr; }
+    .ms-left { border-right: none; border-bottom: 1px solid rgba(220,163,84,0.2); max-height: 240px; }
+    .vitrines, .triptych { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 640px) {
+    .hud { padding: 12px 16px; }
+    .nav-pills .hide-m { display: none; }
+    .curtain-inner, section.act, .epi { padding-left: 16px; padding-right: 16px; }
+    .curtain-inner { padding-bottom: 34px; }
+    .plinth { padding: 18px 14px; }
+    .console { grid-template-columns: auto 1fr; }
+    .console .pill { display: none; }
+    .epi-form { min-width: 0; width: 100%; }
+    .hero-controls { align-items: flex-start; }
+    .sleeves { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; padding-bottom: 8px; }
+    .slv { flex: 0 0 132px; scroll-snap-align: start; }
+    .vitrines, .triptych { grid-template-columns: 1fr; }
+    .ms-right { padding: 26px 18px; }
+    .arm { height: 150px; } .arm-rod { height: 128px; }
+  }
+</style>
+</head>
+<body>
+  <div class="cursor-ring" id="cursor"></div>
+
+  <header class="hud">
+    <a class="brand" href="#curtain"><span class="seal">T</span><strong>Teo Peralez</strong></a>
+    <div class="nav-pills">
+      <a class="pill hide-m" href="#turntable">Records</a>
+      <a class="pill hide-m" href="#lyrics">Lyrics</a>
+      <a class="pill hide-m" href="#cinema">YouTube</a>
+      <a class="pill hide-m" href="https://www.teoperalez.com" target="_blank">Hub</a>
+      <a class="pill gold" href="https://www.zazzle.com/store/teoperalez" target="_blank">Personal Store</a>
+    </div>
+  </header>
+
+  <nav class="rail" aria-label="Acts">
+    <a class="active" href="#curtain"><span class="t">I · Stage</span><span class="d"></span></a>
+    <a href="#turntable"><span class="t">II · Turntable</span><span class="d"></span></a>
+    <a href="#lyrics"><span class="t">III · Lyrics</span><span class="d"></span></a>
+    <a href="#cinema"><span class="t">IV · YouTube</span><span class="d"></span></a>
+    <a href="#editions"><span class="t">V · Store</span><span class="d"></span></a>
+    <a href="#roots"><span class="t">VI · Roots</span><span class="d"></span></a>
+  </nav>
+
+  <section class="curtain" id="curtain">
+    <div class="curtain-bg" id="curtain-bg"></div>
+    <div class="curtain-veil"></div>
+    <canvas id="smoke-canvas"></canvas>
+    <div class="curtain-inner">
+      <h1>Teo <em>Peralez</em></h1>
+      <div class="hero-controls">
+        <button class="needle-btn" id="hero-play" data-cursor="PLAY">
+          <span class="needle-orb" id="hero-ico"></span>
+          <span>Whiskey Lullabies · Play</span>
+        </button>
+        <div class="stream-icons" id="hero-streams"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="act" id="turntable">
+    <div class="act-top">
+      <h2>The <em>Turntable</em></h2>
+      <small>8 Records · 33⅓ RPM</small>
+    </div>
+    <div class="deck-grid">
+      <div class="plinth" id="plinth">
+        <div class="plinth-bar">
+          <span>DIRECT DRIVE · STUDIO PREVIEW</span>
+          <span class="lamp"><i></i><span id="status">STANDBY</span></span>
+        </div>
+        <div class="platter-bay">
+          <div class="platter-rim">
+            <div class="vinyl">
+              <div class="v-label"><img id="v-art" src="assets/alb_whiskey.jpg" alt="Record" /></div>
+              <div class="spindle"></div>
+            </div>
+          </div>
+          <div class="arm-base"><div class="arm"><div class="arm-rod"></div><div class="arm-head"></div></div></div>
+        </div>
+        <div class="console">
+          <button class="play-orb" id="deck-play" data-cursor="SPIN"></button>
+          <div class="vu">
+            <div class="vu-head"><span id="vu-title">WHISKEY LULLABIES</span><span id="vu-sec">00:00</span></div>
+            <div class="vu-bars" id="vu-bars"></div>
+          </div>
+          <a class="pill" href="#lyrics">Lyrics &darr;</a>
+        </div>
+      </div>
+      <div class="rack">
+        <div class="alb-head" id="alb-head"></div>
+        <div class="sleeves" id="sleeves"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="ms-band" id="lyrics">
+    <section class="act">
+      <div class="act-top"><h2><em>Lyrics</em></h2><small id="ms-sub">Whiskey Lullabies</small></div>
+      <div class="ms">
+        <div class="ms-left" id="ms-left"></div>
+        <div class="ms-right" id="ms-right"></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="act" id="cinema">
+    <div class="act-top"><h2>YouTube <em>Sessions</em></h2><small>35mm Archive</small></div>
+    <div class="proj" id="proj"></div>
+  </section>
+
+  <section class="act" id="editions" style="padding-top:16px;">
+    <div class="act-top">
+      <h2>Direct <em>Editions</em></h2>
+      <a class="pill gold" href="https://www.zazzle.com/store/teoperalez" target="_blank">Personal Store &rarr;</a>
+    </div>
+    <div class="vitrines" id="vitrines"></div>
+  </section>
+
+  <section class="act" id="roots" style="padding-top:16px;">
+    <div class="act-top"><h2>Three <em>Roots</em></h2><small>Latin · Colorado · Nebraska</small></div>
+    <div class="triptych" id="triptych"></div>
+  </section>
+
+  <footer class="epi">
+    <div class="epi-links">
+      <a class="pill gold" href="https://patreon.com/user?u=54651563" target="_blank">Patreon</a>
+      <a class="pill" href="https://www.zazzle.com/store/teoperalez" target="_blank">Personal Store</a>
+      <a class="pill" href="https://www.youtube.com/channel/UCLq1g80Ezafjci5aizWg69w" target="_blank">YouTube</a>
+      <a class="pill" href="https://www.teoperalez.com" target="_blank">teoperalez.com</a>
+    </div>
+    <form class="epi-form" onsubmit="event.preventDefault(); this.querySelector('button').textContent='JOINED ✓';">
+      <input type="email" placeholder="Mailing list email" required />
+      <button type="submit">Join &rarr;</button>
+    </form>
+  </footer>
+
+  <script src="catalog.js"></script>
+  <script src="shared.js"></script>
+  <script>
+    const COVERS = {
+      'whiskey-lullabies': 'assets/alb_whiskey.jpg', 'por-deseo': 'assets/alb_deseo.jpg', 'rain': 'assets/alb_rain.jpg',
+      'songs-from-the-road': 'assets/alb_road_s1.jpg', 'done-gone-folk': 'assets/alb_folk_f3.jpg', 'revolution': 'assets/alb_rev_v2.jpg',
+      'live-on-889-krfc': 'assets/alb_krfc_k1.jpg', 'the-smell-of-burning-leaves': 'assets/alb_burn_b1.jpg',
+    };
+    const BIOS_IMG = { 'latin-roots': 'assets/bio_latin_a.jpg', 'colorado-blues': 'assets/bio_colorado_a.jpg', 'nebraska-soul': 'assets/bio_nebraska_a.jpg' };
+    const { albums, bios, videos, storeItems, links } = window.TEO_CATALOG;
+    const I = window.TEO_ICONS;
+
+    // Volumetric smoke & dust canvas
+    (function () {
+      const c = document.getElementById('smoke-canvas'), ctx = c.getContext('2d');
+      let w, h;
+      const sz = () => { w = c.width = c.parentElement.offsetWidth; h = c.height = c.parentElement.offsetHeight; };
+      sz(); window.addEventListener('resize', sz);
+      const wisps = Array.from({ length: 12 }, () => ({ x: Math.random() * w, y: Math.random() * h, r: 90 + Math.random() * 140, vx: (Math.random() - 0.3) * 0.24, vy: -(0.14 + Math.random() * 0.18), a: 0.032 + Math.random() * 0.032 }));
+      const motes = Array.from({ length: 42 }, () => ({ x: Math.random() * w, y: Math.random() * h, r: 0.8 + Math.random() * 2, vx: (Math.random() - 0.5) * 0.22, vy: -(0.12 + Math.random() * 0.3), a: 0.2 + Math.random() * 0.5 }));
+      const red = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      (function loop() {
+        ctx.clearRect(0, 0, w, h);
+        for (const p of wisps) {
+          const g = ctx.createRadialGradient(p.x, p.y, 4, p.x, p.y, p.r);
+          g.addColorStop(0, `rgba(225,195,155,${p.a})`); g.addColorStop(1, 'rgba(225,195,155,0)');
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+          if (!red) { p.x += p.vx; p.y += p.vy; if (p.y + p.r < 0) { p.y = h + p.r; p.x = Math.random() * w; } }
+        }
+        for (const m of motes) {
+          ctx.fillStyle = `rgba(245,200,125,${m.a})`; ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2); ctx.fill();
+          if (!red) { m.x += m.vx; m.y += m.vy; if (m.y < -10) { m.y = h + 10; m.x = Math.random() * w; } }
+        }
+        if (!red) requestAnimationFrame(loop);
+      })();
+    })();
+
+    const bg = document.getElementById('curtain-bg'), cur = document.getElementById('cursor');
+    window.addEventListener('mousemove', e => {
+      bg.style.transform = `translate3d(${(e.clientX / innerWidth - 0.5) * -14}px,${(e.clientY / innerHeight - 0.5) * -10}px,0) scale(1.04)`;
+      if (cur) {
+        cur.style.left = e.clientX + 'px'; cur.style.top = e.clientY + 'px';
+        const hit = e.target.closest('[data-cursor]');
+        cur.classList.toggle('active', !!hit); cur.textContent = hit ? hit.dataset.cursor : '';
+      }
+    });
+
+    document.getElementById('hero-streams').innerHTML = `
+      <a href="${links.spotifyArtist}" target="_blank">${I.spotify} Spotify</a>
+      <a href="${links.appleArtist}" target="_blank">${I.apple} Apple</a>
+      <a href="${links.youtubeMusic}" target="_blank">${I.youtube} YouTube</a>
+      <a href="${links.bandcamp}" target="_blank">${I.bandcamp} Bandcamp</a>
+    `;
+
+    const vuWrap = document.getElementById('vu-bars');
+    for (let i = 0; i < 24; i++) vuWrap.appendChild(document.createElement('div'));
+    const vuBars = Array.from(vuWrap.children);
+    setInterval(() => {
+      const on = window.TEO_AUDIO.getState().playing;
+      vuBars.forEach((b, i) => b.style.height = (on ? 4 + Math.round(Math.abs(Math.sin(Date.now() / 155 + i * 0.65)) * 16) : 3) + 'px');
+    }, 110);
+
+    let curAlbId = 'whiskey-lullabies', curTr = 13;
+    const playCur = () => {
+      const alb = albums.find(a => a.id === curAlbId), tr = alb.tracks.find(t => t.number === curTr) || alb.tracks[0];
+      window.TEO_AUDIO.toggle({ key: `${alb.id}::${tr.number}`, url: tr.previewUrl, albumTitle: alb.title, trackTitle: tr.title, cover: COVERS[alb.id] });
+    };
+    document.getElementById('hero-play').onclick = () => { curAlbId = 'whiskey-lullabies'; curTr = 13; playCur(); };
+    document.getElementById('deck-play').onclick = () => {
+      const s = window.TEO_AUDIO.getState(), alb = albums.find(a => a.id === curAlbId), tr = alb.tracks.find(t => t.number === curTr) || alb.tracks[0];
+      if (s.trackKey === `${alb.id}::${tr.number}`) window.TEO_AUDIO.toggleCurrent(); else playCur();
+    };
+
+    function render(s) {
+      const alb = albums.find(a => a.id === curAlbId) || albums[0], tr = alb.tracks.find(t => t.number === curTr) || alb.tracks[0];
+      document.getElementById('plinth').classList.toggle('spinning', s.playing);
+      document.getElementById('status').textContent = s.playing ? 'PLAYING' : 'STANDBY';
+      document.getElementById('v-art').src = COVERS[alb.id];
+      document.getElementById('deck-play').innerHTML = s.playing ? I.pause : I.play;
+      document.getElementById('hero-ico').innerHTML = s.playing ? I.pause : I.play;
+      document.getElementById('vu-title').textContent = `${tr.title} — ${alb.title}`.toUpperCase();
+      document.getElementById('vu-sec').textContent = `00:${String(Math.round((s.progress || 0) * (s.duration || 30))).padStart(2,'0')}`;
+      document.getElementById('ms-sub').textContent = `${alb.title} · ${alb.year}`;
+
+      document.getElementById('alb-head').innerHTML = `
+        <small>${alb.year} · ${alb.format}</small>
+        <h3>${escapeHtml(alb.title)}</h3>
+        <div class="alb-links">
+          <a class="pill gold" href="#editions">FLAC $${alb.digitalPrice} · LP $${alb.vinylPrice}</a>
+          <a class="pill" href="${alb.links.spotify}" target="_blank">${I.spotify} Spotify</a>
+          <a class="pill" href="${alb.links.apple}" target="_blank">${I.apple} Apple</a>
+          <a class="pill" href="${alb.links.bandcamp}" target="_blank">${I.bandcamp} Bandcamp</a>
+          <a class="pill" href="${alb.links.youtube}" target="_blank">${I.youtube} YouTube</a>
+        </div>
+      `;
+      document.getElementById('sleeves').innerHTML = albums.map(a => `
+        <button class="slv ${a.id === curAlbId ? 'active' : ''}" data-id="${a.id}" data-cursor="SPIN">
+          <img src="${COVERS[a.id]}" alt="${escapeHtml(a.title)}" />
+          <span>${escapeHtml(a.title)}</span><small>${a.year}</small>
+        </button>
+      `).join('');
+      document.querySelectorAll('.slv').forEach(b => b.onclick = () => {
+        curAlbId = b.dataset.id; curTr = curAlbId === 'whiskey-lullabies' ? 13 : (curAlbId === 'rain' ? 4 : 1);
+        render(window.TEO_AUDIO.getState());
+      });
+
+      document.getElementById('ms-left').innerHTML = alb.tracks.map(t => {
+        const playing = s.playing && s.trackKey === `${alb.id}::${t.number}`;
+        return `
+          <div class="ms-tr ${t.number === tr.number ? 'active' : ''}" data-n="${t.number}">
+            <button class="ms-p ${playing ? 'playing' : ''}">${playing ? I.pause : I.play}</button>
+            <span style="flex:1;font-size:14px;">${String(t.number).padStart(2,'0')}. ${escapeHtml(t.title)}</span>
+            <small style="font-family:var(--mono);font-size:10px;color:var(--muted);">${t.duration || ''}</small>
+          </div>
+        `;
+      }).join('');
+      document.querySelectorAll('.ms-tr').forEach(r => r.onclick = e => {
+        curTr = Number(r.dataset.n);
+        if (e.target.closest('.ms-p')) playCur();
+        render(window.TEO_AUDIO.getState());
+      });
+
+      document.getElementById('ms-right').innerHTML = `
+        <small>TRACK ${String(tr.number).padStart(2,'0')} / ${alb.trackCount}</small>
+        <h3>${escapeHtml(tr.title)}</h3>
+        ${tr.lyrics ? `<div class="ms-text">${escapeHtml(tr.lyrics)}</div>` : `<div style="font-family:var(--body);font-size:21px;color:var(--muted);">Lyrics archive coming soon. Press play to preview.</div>`}
+      `;
+    }
+
+    let vidIdx = 0;
+    function renderProj() {
+      const v = videos[vidIdx];
+      document.getElementById('proj').innerHTML = `
+        <a class="screen" href="${v.url}" target="_blank" data-cursor="WATCH">
+          <img src="${v.thumb}" alt="${escapeHtml(v.title)}" />
+          <span class="tally">${escapeHtml(v.tag)} · ${escapeHtml(v.duration)}</span>
+          <div class="screen-foot"><h3>${escapeHtml(v.title)}</h3><span class="pill gold">${I.youtube} Watch ↗</span></div>
+        </a>
+        <div class="reels">${videos.map((x, i) => `
+          <button class="reel ${i === vidIdx ? 'active' : ''}" data-i="${i}"><small>0${i+1} · ${escapeHtml(x.tag)}</small><strong>${escapeHtml(x.title)}</strong></button>
+        `).join('')}</div>
+      `;
+      document.querySelectorAll('.reel').forEach(b => b.onclick = () => { vidIdx = Number(b.dataset.i); renderProj(); });
+    }
+
+    document.getElementById('vitrines').innerHTML = storeItems.map(it => `
+      <a class="vit" href="${links.personalStore}" target="_blank" data-cursor="SHOP">
+        <div class="vit-box"><img src="${it.image}" alt="${escapeHtml(it.title)}" /></div>
+        <div class="vit-meta"><small>${escapeHtml(it.badge.split('·')[0])}</small><strong>${it.price}</strong></div>
+        <h3>${escapeHtml(it.title)}</h3>
+      </a>
+    `).join('');
+
+    document.getElementById('triptych').innerHTML = bios.map((b, i) => `
+      <article class="plate">
+        <img src="${BIOS_IMG[b.id]}" alt="${escapeHtml(b.title)}" />
+        <div class="plate-txt"><small>0${i+1}</small><h3>${escapeHtml(b.title)}</h3><blockquote>${escapeHtml(b.quote)}</blockquote></div>
+      </article>
+    `).join('');
+
+    renderProj();
+    window.TEO_AUDIO.subscribe(render);
+  </script>
+</body>
+</html>
